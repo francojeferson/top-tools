@@ -28,7 +28,7 @@ This repo holds the Claude Code files that several machines share. They sit in `
 
 - A plugin flag set to `false` means "no use seen on one machine". If you use the plugin, set the flag to `true` or revert the commit.
 - In the user settings file, a top-level `effortLevel` is ignored for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and newer models. Those models default to `medium`. Give each model its own `modelSettings` entry, and add one for each new model id.
-- The env variable `CLAUDE_CODE_EFFORT_LEVEL` beats `effortLevel` and `modelSettings`. Settings cannot save `max`. Only that variable keeps it between sessions.
+- The env variable `CLAUDE_CODE_EFFORT_LEVEL` beats `effortLevel` and `modelSettings`. Settings cannot save `max`. Only that variable or an `--effort max` flag, such as one in a shell alias, starts a session at `max`.
 - `pluginUsage` in `~/.claude.json` counts hook runs, not use. Read `skillUsage` for skill calls.
 
 ## Agree with the other machines
