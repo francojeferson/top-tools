@@ -12,7 +12,7 @@ This folder holds the shared copy of the Claude Code user files. The rules for c
 
 Check these when a shared setting seems to have no effect.
 
-- A Windows user variable. `CLAUDE_CODE_EFFORT_LEVEL` beats `effortLevel` and `modelSettings`. `CLAUDE_CODE_SUBAGENT_MODEL` sets the model of each subagent that has no model of its own. Check one with `[Environment]::GetEnvironmentVariable("NAME","User")`.
+- A Windows user variable. `CLAUDE_CODE_EFFORT_LEVEL` beats `effortLevel` and `modelSettings`. `CLAUDE_CODE_AUTO_COMPACT_WINDOW` beats `/autocompact`, `--autocompact` and `autoCompactWindow`. `CLAUDE_CODE_SUBAGENT_MODEL` sets the model of each subagent that has no model of its own. Check one with `[Environment]::GetEnvironmentVariable("NAME","User")`.
 - The `env` block of the live `settings.json`.
 - `~/.claude/settings.local.json`. It holds `skillOverrides`.
 - User-scope MCP servers in `~/.claude.json`. A user-scope server starts in every project until you switch it off there. List them with `claude mcp list`. Remove one that the machine does not use with `claude mcp remove NAME --scope user`.
@@ -37,6 +37,7 @@ Change one with a commit that says why.
 - `ralph-loop` stays on (`a69336f`).
 - Eleven plugins are off. They showed no use on one machine (`0dece53`). Turn one on if your machine uses it.
 - `PONYTAIL_SUBAGENT_MATCHER` limits the ponytail rules to the `general-purpose` and `claude` agents (`a69336f`).
+- Every listed model keeps a 1,000,000 auto-compact window. It was kept on purpose with `/autocompact keep all` on 2026-12-07. See "Auto-compact window" below.
 - Do not use `rtk find`, `rtk grep`, or `rtk rg`. Read a full commit message with `rtk bypass git log` (`9ad937a`, `6e22c12`, `6443035`).
 
 ## RTK test results
@@ -49,9 +50,10 @@ Tested on 2026-12-07 against the plain command.
 | `rtk curl` | Byte-identical on a 137 KB JSON response. It printed values, not a schema. |
 | `rtk git diff` | Kept all 71 changed lines of a 6-commit diff. |
 | `rtk stat`, `rtk wc` | Same output as the plain command. |
-| `rtk git log` | Cuts each commit body and prints `[+N lines omitted]`. |
+| `rtk git log` | Default format: cuts each commit body and prints `[+N lines omitted]`. A custom `--format` keeps bodies but cuts long lines with `...`. |
+| `rtk ls` | Shows up to 50 entries and says how many more. The count was exact (50 + 21 = 71). |
 | `rtk find` | Drops folders without a warning. |
-| `rtk grep`, `rtk rg` | Strip indentation and cut long lines at both ends. |
+| `rtk grep`, `rtk rg` | Strip indentation and cut long lines at both ends. With many matches they show part of the list and say `+N more hidden` (28 lines against 41 in one test). `rtk rg` needs a real `rg` on PATH. |
 
 ## Wake a session on a push
 
@@ -75,7 +77,17 @@ while true; do
 done
 ```
 
+## Auto-compact window
+
+From the Claude Code docs (model config, "Set the auto-compact window"). Checked on 2026-12-07.
+
+- The window is a token count of 100,000 or more. Claude Code caps it at the model's context window.
+- Without a saved size, a current 1M model uses `auto`. That is 400K, and compaction runs near 367K tokens.
+- With 1,000,000, compaction runs near 967K tokens. Later requests are larger, so a long session costs more.
+- A per-model `modelSettings` entry beats the top-level `autoCompactWindow`. `CLAUDE_CODE_AUTO_COMPACT_WINDOW` beats the flag, `/autocompact` and both settings.
+- A model that comes out later has no saved size, so it runs on `auto`. Add an entry for each new model id.
+- `idleCompaction: false` stops compaction while a session sits idle.
+
 ## Open
 
 - Plugin flags differ per machine, but they live in one shared file. Each local flip creates drift. There is no per-machine overlay yet.
-- Nobody verified what `autoCompactWindow: 1000000` does.
