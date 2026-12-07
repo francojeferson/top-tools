@@ -6,6 +6,7 @@ This repo holds the Claude Code files that several machines share. They sit in `
 
 - Run `git fetch` and read what arrived. `rtk git log` cuts commit bodies, so run `rtk bypass git show COMMIT` for the whole message.
 - Run `git pull --ff-only`. If it fails, run `git pull --rebase`. Never force-push.
+- Merge the exact commit you read: run `git merge --ff-only SHA`, not `git merge origin/main`. An editor can fetch in the background and move `origin/main` after you read it.
 - Fetch again just before you push. A bot pushes to `main` at times that vary.
 - Change the repo copy first. Deploy to `~/.claude` after that.
 

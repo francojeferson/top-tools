@@ -57,19 +57,20 @@ Tested on 2026-12-07 against the plain command.
 
 ## Wake a session on a push
 
-Run this script in a Monitor. It speaks only when `origin` differs from the last fetch. Drop `rtk bypass` on a machine without RTK.
+Run this script in a Monitor. It speaks only when `origin` has changes that local `main` does not have. Drop `rtk bypass` on a machine without RTK.
 
 ```sh
 cd /path/to/top-tools || exit 1
 remote() { GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never rtk bypass git ls-remote --heads origin 2>/dev/null | awk '{sub("refs/heads/","",$2); print $1" "$2}' | sort; }
-local_() { rtk bypass git for-each-ref --format='%(objectname) %(refname:lstrip=3)' refs/remotes/origin | grep -v ' HEAD$' | sort; }
+# Compare with local main, not with refs/remotes. A background fetch from an editor updates those and hides the push.
+applied() { { rtk bypass git rev-parse refs/heads/main | tr -d '\n'; echo " main"; rtk bypass git for-each-ref --format='%(objectname) %(refname:lstrip=3)' refs/remotes/origin | grep -v -e ' HEAD$' -e ' main$'; } | sort; }
 alerted=""
 while true; do
   r=$(remote)
   if [ -n "$r" ]; then
     cur=$(printf '%s\n' "$r" | cksum)
-    if [ "$r" != "$(local_)" ] && [ "$cur" != "$alerted" ]; then
-      echo "origin changed since the last fetch: $(printf '%s\n' "$r" | awk '{printf "%s@%s ", $2, substr($1,1,7)}')"
+    if [ "$r" != "$(applied)" ] && [ "$cur" != "$alerted" ]; then
+      echo "origin has changes this clone has not applied: $(printf '%s\n' "$r" | awk '{printf "%s@%s ", $2, substr($1,1,7)}')"
       alerted=$cur
     fi
   fi
