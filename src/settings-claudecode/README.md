@@ -17,6 +17,16 @@ Check these when a shared setting seems to have no effect.
 - `~/.claude/settings.local.json`. It holds `skillOverrides`.
 - User-scope MCP servers in `~/.claude.json`. A user-scope server starts in every project until you switch it off there. List them with `claude mcp list`. Remove one that the machine does not use with `claude mcp remove NAME --scope user`.
 
+## Check a machine
+
+These checks show bloat that the plugin flags do not show. They came from an audit of one machine, so check yours before you act.
+
+- Plugins with the same `installedAt` time to the millisecond in `~/.claude/plugins/installed_plugins.json` look like one bulk install. Keep the plugins you use.
+- A personal skill in `~/.claude/skills` that has the name of a superpowers skill can be an older copy. Compare it with the plugin copy. If they differ, move it out.
+- Claude Code lists each file in `~/.claude/commands` as a command. A `README.md` there appears as the command `README`.
+- A plugin that adds no skill, agent, command or tool loads nothing. An LSP plugin needs its language server on `PATH`.
+- Move unused files to a dated backup folder outside `~/.claude`. Do not delete them.
+
 ## Decisions that are settled
 
 Change one with a commit that says why.

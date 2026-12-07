@@ -22,6 +22,7 @@ This repo holds the Claude Code files that several machines share. They sit in `
 - Do not use an edit tool on a live file, and do not rename it. In a Windows test, the Claude Code Edit tool replaced the file. That breaks a hard link such as `~/.claude/AGENTS.md` to `~/.codex/AGENTS.md`. Check links with `fsutil hardlink list` (Windows) or `ls -i`.
 - Keep LF line endings. If your checkout has CRLF, delete the files in `src/settings-claudecode`, then run `git checkout -- src/settings-claudecode`.
 - `settings.json` is a base for a fresh profile. Do not copy it over a live file. Merge the keys you need. Ask the user before you enable a plugin, hook, permission or MCP server that the base lists.
+- Also ask before you change `env`, `statusLine`, `apiKeyHelper` or `extraKnownMarketplaces`. They change what runs, or which plugin sources a machine trusts.
 
 ## Settings that surprise
 
