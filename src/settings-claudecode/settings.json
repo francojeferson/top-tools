@@ -19,6 +19,14 @@
     "atomic-agents@claude-plugins-official": false,
     "ponytail@ponytail": true
   },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
   "spinnerTipsEnabled": false,
   "idleCompaction": false,
   "effortLevel": "xhigh",
@@ -59,6 +67,9 @@
       "autoCompactWindow": 1000000
     },
     "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
       "autoCompactWindow": 1000000
     },
     "claude-haiku-5-5": {
