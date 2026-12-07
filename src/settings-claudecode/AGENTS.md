@@ -31,7 +31,7 @@ Use ASD-STE100 Issue 9 for English technical explanations, documentation, and pr
 - Use active voice. Limit procedural sentences to 20 words and descriptive sentences to 25 words.
 - Use the imperative form in procedures. Put conditions before the commands that depend on them. Give one instruction per sentence unless the actions occur at the same time.
 - Use one topic per paragraph. Keep exact code, commands, identifiers, quotations, and messages. Use the language the user requests.
-- Check the writing rules and dictionary before you claim compliance.
+- Check the writing rules and dictionary before you claim compliance. If you cannot open the dictionary, say so. Do not claim that you checked it.
 
 ## PTS-BR — Português Técnico Simplificado
 
@@ -41,4 +41,4 @@ Quando o usuário escrever em português brasileiro ou pedir `PTS-BR`, aplique o
 - Use voz ativa e sujeito explícito. Use o mesmo termo para o mesmo conceito. Escreva frases de procedimento com até 20 palavras e frases descritivas com até 25 palavras.
 - Em procedimentos, coloque a condição antes da ação. Use o imperativo. Dê uma instrução por passo, exceto se as ações ocorrerem ao mesmo tempo.
 - Preserve os valores, as datas e as condições. Mantenha o texto exato de código, comandos, identificadores, citações e mensagens.
-- Verifique as regras e o dicionário antes de declarar conformidade.
+- Verifique as regras e o dicionário antes de declarar conformidade. Se não conseguir abrir o dicionário, diga isso. Não declare que verificou.
