@@ -16,6 +16,7 @@ Check these when a shared setting seems to have no effect.
 - The `env` block of the live `settings.json`.
 - `~/.claude/settings.local.json`. It holds `skillOverrides`.
 - User-scope MCP servers in `~/.claude.json`. A user-scope server starts in every project until you switch it off there. List them with `claude mcp list`. Remove one that the machine does not use with `claude mcp remove NAME --scope user`.
+- The `--effort` flag beats `modelSettings`. The `claude` alias in `.bashrc` passes `--effort max`, so a terminal session starts at `max`, not at the shared `xhigh`. A settings file cannot hold `max`; only a flag or `CLAUDE_CODE_EFFORT_LEVEL` sets it. To follow the shared level, remove `--effort max` from the alias. Order of precedence: <https://code.claude.com/docs/en/model-config#adjust-effort-level>.
 
 ## Check a machine
 
