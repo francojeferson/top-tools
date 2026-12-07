@@ -9,6 +9,13 @@ This repo holds the Claude Code files that several machines share. They sit in `
 - Fetch again just before you push. A bot pushes to `main` at times that vary.
 - Change the repo copy first. Deploy to `~/.claude` after that.
 
+## Before you push
+
+- Run `git config user.email` in this clone. The repo is public. If the address is a work address, set a repo-local identity first with `git config user.name` and `git config user.email`.
+- Use the identity that the repo history shows. Run `git log -5 --format='%an %ae'` to see it.
+- A rebase re-creates your commits. After it, run `git log -3 --format='%an %ae | %cn %ce'` and check both identities.
+- Run `node .github/scripts/check-settings.js`. It fails on invalid JSON or a CR byte. The `Check Claude settings` workflow runs the same script.
+
 ## Deploy
 
 - Instruction files (`AGENTS.md`, `CLAUDE.md`, `RTK.md`): copy the repo file over the live file with `cp`. `cp` writes in place.
