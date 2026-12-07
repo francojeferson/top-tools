@@ -32,7 +32,8 @@
   "effortLevel": "xhigh",
   "env": {
     "CLAUDE_CODE_EFFORT_LEVEL": "max",
-    "RTK_SUPPRESS_HOOK_WARNING": "1"
+    "RTK_SUPPRESS_HOOK_WARNING": "1",
+    "PONYTAIL_SUBAGENT_MATCHER": "^(general-purpose|claude)$"
   },
   "outputStyle": "Proactive",
   "theme": "dark",
