@@ -18,6 +18,7 @@ Use RTK (Rust Token Killer) to reduce shell output. If RTK is on `PATH`, use the
 - Run unsupported commands directly. Use `rtk bypass COMMAND ...` when you need unfiltered output.
 - Do not use `rtk find`. It lists files only and drops folders without a warning. Use `rtk bypass find` to list every entry.
 - To search code, use a built-in search tool or `rtk bypass grep`. Do not use `rtk grep` or `rtk rg`. They cut long lines and remove indentation.
+- `rtk git log` cuts each commit body and prints `[+N lines omitted]`. To read a full message, use `rtk bypass git log` or `rtk bypass git show`.
 - Use `rtk gain` and `rtk gain --history` to check savings. Use `rtk discover` to find missed savings in Claude Code history.
 - On Windows, check the executable with `Get-Command rtk`, then run `rtk --version` and `rtk gain`. If `rtk gain` is unavailable, check for Rust Type Kit, which also uses the name `rtk`.
 - On this machine, use `winget install --id rtk-ai.rtk -e --accept-source-agreements` to install RTK or `winget upgrade --id rtk-ai.rtk -e --accept-source-agreements` to update it.
