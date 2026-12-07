@@ -1,0 +1,28 @@
+name: Check bashrc
+
+on:
+  push:
+    paths:
+      - 'src/gitconfig/.bashrc'
+      - '.github/workflows/bashrc-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selfcheck:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Syntax check and selfchecks
+        shell: bash
+        run: |
+          # The file is written for an interactive shell. Sourcing it runs commands that
+          # fail on a runner, and the runner's default -e would stop at the first one.
+          set +e
+          bash -n src/gitconfig/.bashrc || exit 1
+          . src/gitconfig/.bashrc
+          verup_selfcheck && clean_selfcheck
