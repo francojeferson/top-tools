@@ -69,17 +69,22 @@ alias ....='cd ../../../'
 alias .....='cd ../../../../'
 alias bls='echo "" > ~/.bash_history && history -c && clear'
 alias cls='clear'
-alias ls='ls -F --color=auto --show-control-chars'
+# Functions, not aliases: Claude Code and Codex copy this file's aliases into the
+# shell they run commands in, where `rm -iv` waits for an answer nobody gives and
+# `ls -F` marks folders in pipes. `unalias` first, so `. ~/.bashrc` in a shell that
+# still has the old aliases does not fail.
+unalias rm ls 2>/dev/null
+rm() { if [ -t 0 ]; then command rm -iv "$@"; else command rm "$@"; fi; }
+ls() { if [ -t 1 ]; then command ls -F --color=auto --show-control-chars "$@"; else command ls "$@"; fi; }
 alias ll='ls -l'
 alias ll.='ls -la'
 alias lls='ls -la --sort=size'
 alias llt='ls -la --sort=time'
-alias rm='rm -iv'
 alias claude='claude --effort max'
 # `clean -f` deletes live Claude/OpenCode/Codex session state, and `init` is
 # often run from inside one of them. Close those tools before running it; use
 # bare `clean` when you only want the list. `clean -f` refuses while Claude
-# Code, Codex, or OpenCode is running.
+# Code, Codex, or OpenCode is running, and so does `verup`, which replaces them.
 alias init='work && clean -f && verup && ver'
 alias work='cd "$REPOS"'
 
@@ -225,6 +230,7 @@ _winget_up() {
   # already current is how a warning stops being read.
   case $(winget list --id "$id" -e --accept-source-agreements 2>/dev/null) in
     *Available*) ;;
+    *"No installed package"*) echo "$id is not installed by winget - update it the way you installed it"; return ;;
     *) echo "up to date"; return ;;
   esac
   # A silent upgrade replaces files in use: it would close a running editor, or
@@ -301,10 +307,10 @@ _upd_java() {
 # or JSON its CLI prints, so each reader is its own function for verup_selfcheck.
 
 # Plugin ids out of `claude plugin list --json`. The ones synced from claude.ai
-# (name@synced) have no marketplace behind them, and `claude plugin update`
-# refuses them.
+# (name@synced) and Claude Code's own (name@builtin) have no marketplace behind
+# them, and `claude plugin update` refuses them.
 _cc_plugins() {
-  grep -oE '"id": *"[^"]+"' | cut -d'"' -f4 | grep -v '@synced$'
+  grep -oE '"id": *"[^"]+"' | cut -d'"' -f4 | grep -Ev '@(synced|builtin)$'
 }
 
 # Enabled plugins out of `codex plugin list` (columns: PLUGIN, STATUS such as
@@ -354,7 +360,8 @@ _upd_plugins_codex() {
   local id
   _hr "Updating Codex plugins..."
   command -v codex >/dev/null 2>&1 || { echo "codex not installed - skipped"; return; }
-  codex plugin marketplace upgrade
+  # A refresh that failed (a git clone that timed out) must not look like an update.
+  codex plugin marketplace upgrade || { echo "! Codex marketplace refresh failed - plugins not updated"; return; }
   for id in $(codex plugin list | _cx_plugins); do
     codex plugin add "$id"
   done
@@ -380,9 +387,11 @@ _upd_plugins_opencode() {
 
 # verup_selfcheck - _java_winget_id picks an id out of free text, and the plugin
 # readers above pick names out of what their CLIs print, so prove each one keeps
-# what it should and drops the rest. Run by hand after editing any of them.
+# what it should and drops the rest. It also proves that _winget_up does not call
+# an unmanaged package current, that a failed Codex refresh stops the Codex step,
+# and that verup stops while an AI tool runs. Run by hand after editing any of them.
 verup_selfcheck() {
-  local got rc=0 line f
+  local got rc=0 line f status
   for line in 'Microsoft Build of OpenJDK (21)  Microsoft.OpenJDK.21  21.0.5  winget:Microsoft.OpenJDK.21' \
               'Eclipse Temurin JDK 21  EclipseAdoptium.Temurin.21.JDK  21.0.5  winget:EclipseAdoptium.Temurin.21.JDK' \
               'Azul Zulu 21  Azul.Zulu.21.JDK  21.0.5  winget:Azul.Zulu.21.JDK' \
@@ -393,7 +402,8 @@ verup_selfcheck() {
       { echo "FAIL java id: got '$got', want '${line##*:}'"; rc=1; }
   done
   got=$(printf '%s\n' '[' '  {' '    "id": "ponytail@ponytail",' '    "mcpServers": { "id-less": {} }' '  },' \
-          '  { "id": "pdf-viewer@synced", "scope": "synced" },' '  { "id": "b@claude-plugins-official" }' ']' |
+          '  { "id": "pdf-viewer@synced", "scope": "synced" },' '  { "id": "cc-plugin-x@builtin" },' \
+          '  { "id": "b@claude-plugins-official" }' ']' |
         _cc_plugins | paste -sd,)
   [ "$got" = "ponytail@ponytail,b@claude-plugins-official" ] ||
     { echo "FAIL claude plugins: got '$got'"; rc=1; }
@@ -408,6 +418,22 @@ verup_selfcheck() {
   got=$(printf '%s' '{"plugin": ["@dietrichgebert/ponytail", "left-pad@1.3.0", ["opencode-x", {"a": 1}], "./local.js", "file:///c/p.js"]}' |
         _oc_plugins | paste -sd,)
   [ "$got" = "@dietrichgebert/ponytail,opencode-x" ] || { echo "FAIL opencode plugins: got '$got'"; rc=1; }
+  got=$(winget() { echo 'No installed package found matching input criteria.'; }; _winget_up X.Y)
+  [ "$got" = 'X.Y is not installed by winget - update it the way you installed it' ] ||
+    { echo "FAIL winget_up: unmanaged package: got '$got'"; rc=1; }
+  got=$(winget() { printf '%s\n' 'Name  Id   Version  Source' 'Foo   X.Y  1.0      winget'; }; _winget_up X.Y)
+  [ "$got" = 'up to date' ] || { echo "FAIL winget_up: current package: got '$got'"; rc=1; }
+  got=$(codex() { echo "codex $*" >&2; [ "$2" != marketplace ]; }; _upd_plugins_codex 2>&1)
+  [[ $got == *'refresh failed'* && $got != *'plugin list'* ]] ||
+    { echo "FAIL codex plugins: went on after a failed refresh: $got"; rc=1; }
+  got=$(
+    _clean_live_claude() { :; }
+    _clean_live_other_ai() { echo 'codex.exe (333)'; }
+    _hr() { exit 42; }   # backstop: the first update step starts with _hr, so a missing guard stops here
+    verup 2>&1
+  ); status=$?
+  [ "$status" = 1 ] && [[ $got == *'Codex/OpenCode is still running'* ]] ||
+    { echo "FAIL verup: did not stop for Codex (status $status)"; rc=1; }
   f=$(mktemp)
   printf '%s\n' 'const SKIP_DIR = /(^|\/)(node_modules|\.venv|__pycache__|coverage)(\/|$)/;' > "$f"
   _ponytail_fix "$f"; got=$(cat "$f"); _ponytail_fix "$f"
@@ -421,12 +447,14 @@ verup_selfcheck() {
 }
 
 # Update every tool in the toolchain, then the plugins of Claude Code, Codex and
-# OpenCode. Skips whatever is not installed.
+# OpenCode. Skips whatever is not installed. Refuses while those three are running,
+# since it replaces their files.
 # Node before npm and Python before pip: the runtime update ships its own copy
 # of the package manager, so updating the manager first would be thrown away.
 # PyManager goes before Python itself: it is what installs the interpreter.
 # The AI tools go before their plugins, so the new version does its own update.
 verup() {
+  _ai_idle verup "'ver' lists what is pending." || return 1
   _upd node _winget_up OpenJS.NodeJS.LTS
   _upd npm npm install -g npm@latest
   _upd py _winget_up Python.PythonInstallManager
@@ -562,6 +590,7 @@ export PATH
 #   ~/.local/share/opencode/auth.json,opencode.db*  credentials and data store
 #   ~/.codex/auth.json,config.toml,AGENTS.md,hooks.json  auth and configuration
 #   ~/.codex/skills,plugins    installed Codex extensions
+#   ~/.codex/.tmp/marketplaces/<name>  marketplace copies: `codex plugin list` fails without them
 #   ~/.codex/goals_*.sqlite   persistent goals
 #   ~/.codex/thread-writer-locks,app-server-*         live process coordination
 #   $la/Citrix/Receiver,SelfService,AuthManager  corp VPN config, not cache
@@ -602,14 +631,6 @@ _clean_tool() {
   [ -d "$path" ] || return 0
   printf '  %-26s %s\n' "$label" "$*"
   [ -n "$CLEAN_DRY" ] || "$@" >/dev/null 2>&1
-}
-
-# _clean_gone <label> <path> <cmd> - a cache left behind by a tool that is no
-# longer installed. Skipped while the tool is still present, so reinstalling it
-# puts the directory back under its own management.
-_clean_gone() {
-  command -v "$3" >/dev/null 2>&1 && return 0
-  _clean_dir "$1" "$2"
 }
 
 # file:// URI -> a path [ -d ] can test. Byte-wise, so a percent escape above
@@ -776,6 +797,17 @@ _clean_live_other_ai() {
   local processes
   processes=$(tasklist //NH //FO CSV 2>/dev/null) || return 1
   printf '%s\n' "$processes" | sed -nE 's/^"((codex|opencode)(-[^"]*)?\.exe)","([0-9]+)".*/\1 (\4)/Ip'
+}
+
+# _ai_idle <who> <hint> - fail while Claude Code, Codex or OpenCode runs. `clean -f`
+# deletes their session state and `verup` replaces their files; both break a tool
+# that is still open. <hint> ends the message.
+_ai_idle() {
+  local live
+  live=$(_clean_live_claude)
+  [ -z "$live" ] || { echo "$1: Claude Code is still running: ${live//$'\n'/, }. Close it first; $2" >&2; return 1; }
+  live=$(_clean_live_other_ai) || { echo "$1: cannot check Codex/OpenCode processes; aborting." >&2; return 1; }
+  [ -z "$live" ] || { echo "$1: Codex/OpenCode is still running: ${live//$'\n'/, }. Close it first; $2" >&2; return 1; }
 }
 
 # _clean_temp <dir> [label] - files in <dir> older than CLEAN_TEMP_DAYS. `find -mtime +3`
@@ -1141,19 +1173,44 @@ clean_selfcheck() {
   ); status=$?
   [ "$status" = 1 ] && [[ $live == *'cannot check Codex/OpenCode processes'* ]] || { echo "FAIL clean: did not stop on process check failure"; rc=1; }
 
+  # clean -f must keep Codex's marketplace copies (`codex plugin list` fails without
+  # them) and drop only the staging folders. HOME is the fake tree, and the variables
+  # that could point elsewhere are unset, so nothing real is touched.
+  mkdir -p "$t/home/.codex/.tmp/marketplaces/ponytail" "$t/home/.codex/.tmp/marketplaces/.staging/x" \
+           "$t/home/.codex/.tmp/.staging/y"
+  : > "$t/home/.codex/.tmp/marketplaces/ponytail/marketplace.json"
+  (
+    HOME=$t/home; unset CODEX_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME
+    _clean_live_claude() { :; }
+    _clean_live_other_ai() { :; }
+    _clean_free() { echo 0; }
+    _clean_codex_sessions() { :; }
+    _clean_codex_memories() { :; }
+    _clean_opencode_sessions() { :; }
+    clean -f
+  ) >/dev/null 2>&1
+  [ -f "$t/home/.codex/.tmp/marketplaces/ponytail/marketplace.json" ] ||
+    { echo "FAIL clean: deleted a Codex marketplace copy"; rc=1; }
+  [ ! -e "$t/home/.codex/.tmp/.staging" ] && [ ! -e "$t/home/.codex/.tmp/marketplaces/.staging" ] ||
+    { echo "FAIL clean: kept a Codex staging folder"; rc=1; }
+
+  # An AI tool copies this file's setup into a shell with no terminal. There `rm`
+  # must not wait for an answer, and `ls` must not mark folders in a pipe.
+  : > "$t/rm-me"
+  rm "$t/rm-me" </dev/null
+  [ ! -e "$t/rm-me" ] || { echo "FAIL rm: waited for an answer with no terminal"; rc=1; }
+  ls "$t" | grep -q '/$' && { echo "FAIL ls: marked a folder in a pipe"; rc=1; }
+
   command rm -rf -- "$t"
   [ "$rc" = 0 ] && echo "clean_selfcheck: all checks passed"
   return "$rc"
 }
 
 clean() {
-  local CLEAN_DRY=1 before after freed live
+  local CLEAN_DRY=1 before after freed
   local la="$HOME/AppData/Local" ra="$HOME/AppData/Roaming"
   if [ "$1" = "-f" ]; then
-    live=$(_clean_live_claude)
-    [ -z "$live" ] || { echo "clean -f: Claude Code is still running: ${live//$'\n'/, }. Close it first; bare 'clean' only lists." >&2; return 1; }
-    live=$(_clean_live_other_ai) || { echo "clean -f: cannot check Codex/OpenCode processes; aborting." >&2; return 1; }
-    [ -z "$live" ] || { echo "clean -f: Codex/OpenCode is still running: ${live//$'\n'/, }. Close it first; bare 'clean' only lists." >&2; return 1; }
+    _ai_idle "clean -f" "bare 'clean' only lists." || return 1
     CLEAN_DRY=""
   fi
   before=$(_clean_free)
@@ -1162,7 +1219,8 @@ clean() {
   _clean_tool "npm"                 "$la/npm-cache"          npm cache clean --force
   _clean_tool "uv"                  "$la/uv/cache"           uv cache clean
   _clean_tool "pip"                 "$la/pip/Cache"          python -m pip cache purge
-  _clean_gone "yarn (uninstalled)"  "$la/Yarn"               yarn
+  # Left behind by a removed yarn; while yarn is installed, it owns the folder.
+  command -v yarn >/dev/null 2>&1 || _clean_dir "yarn (uninstalled)" "$la/Yarn"
 
   _hr "Build caches"
   _clean_dir  "electron"            "$la/electron/Cache"
@@ -1286,7 +1344,10 @@ clean() {
   _clean_codex_memories
   _clean_dir  "codex cache"            "$codex_home/cache"
   _clean_file "codex models cache"     "$codex_home/models_cache.json"
-  _clean_dir  "codex staging"          "$codex_home/.tmp"
+  # .tmp/marketplaces/<name> is Codex's copy of a plugin marketplace, not a cache:
+  # `codex plugin list` fails without it. Only the staging folders go.
+  _clean_dir  "codex staging"          "$codex_home/.tmp/.staging"
+  _clean_dir  "codex marketplace staging" "$codex_home/.tmp/marketplaces/.staging"
   _clean_dir  "codex temp"             "$codex_home/tmp"
   _clean_dir  "codex logs"             "$codex_home/log"
   _clean_dir  "codex shell snapshots"  "$codex_home/shell_snapshots"
