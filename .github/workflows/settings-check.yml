@@ -1,0 +1,25 @@
+name: Check Claude settings
+
+on:
+  push:
+    paths:
+      - 'src/settings-claudecode/**'
+      - '.github/scripts/check-settings.js'
+      - '.github/workflows/settings-check.yml'
+  pull_request:
+    paths:
+      - 'src/settings-claudecode/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: settings.json parses and no shared file has a CR byte
+        run: node .github/scripts/check-settings.js
