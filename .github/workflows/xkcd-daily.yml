@@ -37,5 +37,6 @@ jobs:
             echo "No changes to commit"
           else
             git commit -m "feat(xkcd): update daily comic [$(date +%Y-%m-%d)]"
+            git pull --rebase
             git push
           fi
