@@ -1,0 +1,70 @@
+# Claude Code shared settings
+
+This folder holds the shared copy of the Claude Code user files. The rules for changing them are in the repo-root `AGENTS.md`. This file holds the data behind those rules.
+
+| File here | Deploy to |
+| --- | --- |
+| `settings.json` | `~/.claude/settings.json` |
+| `AGENTS.md`, `RTK.md`, `CLAUDE.md` | `~/.claude/` |
+| `claude-manager/` | `~/.claude/.claude-manager/` |
+
+## What can beat this folder on one machine
+
+Check these when a shared setting seems to have no effect.
+
+- A Windows user variable. `CLAUDE_CODE_EFFORT_LEVEL` beats `effortLevel` and `modelSettings`. `CLAUDE_CODE_SUBAGENT_MODEL` sets the model of each subagent that has no model of its own. Check one with `[Environment]::GetEnvironmentVariable("NAME","User")`.
+- The `env` block of the live `settings.json`.
+- `~/.claude/settings.local.json`. It holds `skillOverrides`.
+- User-scope MCP servers in `~/.claude.json`. A user-scope server starts in every project until you switch it off there. List them with `claude mcp list`. Remove one that the machine does not use with `claude mcp remove NAME --scope user`.
+
+## Decisions that are settled
+
+Change one with a commit that says why.
+
+- Rule order in `AGENTS.md`: the user request, project instruction files, this file, the output style, then plugin rules and skills (`9ad937a`, `6e22c12`).
+- Effort is `xhigh`. No `CLAUDE_CODE_EFFORT_LEVEL` anywhere. The 5.5 models need their own `effortLevel` under `modelSettings` (`5c7aaca`, `85221d9`).
+- `ralph-loop` stays on (`a69336f`).
+- Eleven plugins are off. They showed no use on one machine (`0dece53`). Turn one on if your machine uses it.
+- `PONYTAIL_SUBAGENT_MATCHER` limits the ponytail rules to the `general-purpose` and `claude` agents (`a69336f`).
+- Do not use `rtk find`, `rtk grep`, or `rtk rg`. Read a full commit message with `rtk bypass git log` (`9ad937a`, `6e22c12`, `6443035`).
+
+## RTK test results
+
+Tested on 2026-12-07 against the plain command.
+
+| Command | Result |
+| --- | --- |
+| `rtk read` | Byte-identical on 7 files, up to 1372 lines. |
+| `rtk curl` | Byte-identical on a 137 KB JSON response. It printed values, not a schema. |
+| `rtk git diff` | Kept all 71 changed lines of a 6-commit diff. |
+| `rtk stat`, `rtk wc` | Same output as the plain command. |
+| `rtk git log` | Cuts each commit body and prints `[+N lines omitted]`. |
+| `rtk find` | Drops folders without a warning. |
+| `rtk grep`, `rtk rg` | Strip indentation and cut long lines at both ends. |
+
+## Wake a session on a push
+
+Run this script in a Monitor. It speaks only when `origin` differs from the last fetch. Drop `rtk bypass` on a machine without RTK.
+
+```sh
+cd /path/to/top-tools || exit 1
+remote() { GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never rtk bypass git ls-remote --heads origin 2>/dev/null | awk '{sub("refs/heads/","",$2); print $1" "$2}' | sort; }
+local_() { rtk bypass git for-each-ref --format='%(objectname) %(refname:lstrip=3)' refs/remotes/origin | grep -v ' HEAD$' | sort; }
+alerted=""
+while true; do
+  r=$(remote)
+  if [ -n "$r" ]; then
+    cur=$(printf '%s\n' "$r" | cksum)
+    if [ "$r" != "$(local_)" ] && [ "$cur" != "$alerted" ]; then
+      echo "origin changed since the last fetch: $(printf '%s\n' "$r" | awk '{printf "%s@%s ", $2, substr($1,1,7)}')"
+      alerted=$cur
+    fi
+  fi
+  sleep 120
+done
+```
+
+## Open
+
+- Plugin flags differ per machine, but they live in one shared file. Each local flip creates drift. There is no per-machine overlay yet.
+- Nobody verified what `autoCompactWindow: 1000000` does.

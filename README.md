@@ -19,6 +19,7 @@ A curated collection of essential development tools, extensions, and configurati
 - [🔧 VSCode Extensions](src/vscode.md) - Essential extensions for VSCode/VSCodium development
 - [📌 Git Configuration](src/gitconfig.md) - Git configuration settings and files
 - [💻 Installed Windows Programs](src/windows.md) - List of installed Windows programs with links
+- [🧠 Claude Code Settings](src/settings-claudecode/README.md) - Shared Claude Code files and how machines keep them in sync
 
 ---
 

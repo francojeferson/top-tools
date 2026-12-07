@@ -1,6 +1,6 @@
 # Shared Claude settings: how to change them
 
-This repo holds the Claude Code files that several machines share. They sit in `src/settings-claudecode/`. Each machine copies them into `~/.claude`.
+This repo holds the Claude Code files that several machines share. They sit in `src/settings-claudecode/`. Each machine copies them into `~/.claude`. The data behind these rules is in `src/settings-claudecode/README.md`: settled decisions, RTK test results, and what can override the shared files.
 
 ## Before you change a file
 
