@@ -1,6 +1,6 @@
 # RTK in Claude Code auto mode
 
-Type the explicit RTK form for every supported command, including commands after `|` or `&&`.
+Type the explicit RTK form for every supported command, including commands after `|` or `&&`. Do not use `rtk grep`, `rtk rg`, or `rtk find`. AGENTS.md lists the replacements.
 
 No hook rewrites commands. A command that you type without `rtk` runs with its full output.
 

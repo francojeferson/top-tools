@@ -17,7 +17,7 @@
     "notion@claude-plugins-official": false,
     "jdtls-lsp@claude-plugins-official": false,
     "atomic-agents@claude-plugins-official": false,
-    "ai-firstify@claude-plugins-official": true
+    "ponytail@ponytail": true
   },
   "spinnerTipsEnabled": false,
   "idleCompaction": false,
@@ -41,7 +41,7 @@
       "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_pages",
       "mcp__plugin_chrome-devtools-mcp_chrome-devtools__list_network_requests",
       "WebSearch",
-      "Bash(rtk grep *)",
+      "Bash(rtk bypass grep *)",
       "Bash(rtk ls *)",
       "Bash(rtk read *)",
       "Bash(rtk git status *)",
@@ -49,5 +49,30 @@
       "Bash(rtk git stash list)",
       "Bash(rtk git remote -v)"
     ]
-  }
+  },
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "effortLevel": "xhigh",
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 1000000
+    }
+  },
+  "switchModelsOnFlag": false
 }
