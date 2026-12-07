@@ -1,0 +1,2 @@
+# Shared Claude Code config: LF on every machine, whatever core.autocrlf says.
+src/settings-claudecode/** text eol=lf
