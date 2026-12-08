@@ -1,16 +1,16 @@
 This is one of74 incomplete explanations:This page needs to be cleaned. Don't remove this notice too soon. You can help byediting the explanation!
 
-A fictional invention, the metacleaner, is used to clean other instruments that are, themselves, used for cleaning.
+Cleaning tasks typically make use of a variety of products, from simple things like sponges to complex appliances. Many of these products have significantly reduced the amount of time and effort cleaning tasks require. However, these devices themselves, by nature of their function, are constantly exposed to various forms of dirt, and many are constantly being wetted, which creates the potential for mold and bacterial growth. This leads to the reality that such cleaning devices must, themselves, be cleaned periodically. While this effort is far outweighed by the reduction in work that they allow, it still makes for a set of tasks that many consumers don't care for.
 
-The compartment for cleaning a vacuum cleaner is shaped like a large L, presumably to accommodate anuprightmodel. The compartment for a mop apparently just cleans the mop head, because it is not large enough for a long handle.
+This strip introduces a fictional invention, the metacleaner, which has the apparent function of automating those cleaning tasks, just as some of the appliances are designed to automate or support other cleaning tasks. Various item-specific compartments are provided that are shaped and sized to fit the items. (This rather ignores the inconvenient fact that cleaning items of the same type do not generally come in uniform shapes and sizes.) The compartment for cleaning a vacuum cleaner is shaped like a large L, presumably to accommodate anuprightmodel. The compartment for a mop might be deep enough to fit the whole mop, including the handle, or may just clean the mop head.
 
-The title text probably implies that the metacleaner lacks the ability to clean itself, according to the manual, since there would be no way for it to fit inside itself. Some appliances, such as ovens and fridges, are sometimes advertised as 'self-cleaning', meaning that they have the ability to shed contaminants from their surfaces, but presumably this is not the case for the metacleaner.
-
-The inability of the metacleaner to clean itself may also, ironically, suggest that the metacleaner may need manual cleanup by the operator. Alternatively, there could exist a separate appliance called the “meta-metacleaner” or “metacleaner cleaner” that would need to be bought in order to automatically clean the metacleaner. That recursive pattern would leave open the possibility of the existence of a “metacleaner cleaner cleaner”, a “metacleaner cleaner cleaner cleaner”, and so on.
-
-Perhaps the metacleaneronly cleans those devices which do not clean themselves.
+Like many proposed inventions in XKCD, the humor derives from how impractical such a creation would likely be in real life.
 
 The cabinets shown in the comic are as follows (in order from the upper left):
 
-It is not clear why the metacleaner has its top front corners bevelled.
+The title text implies that, according to the manual, the metacleaner lacks the ability to clean itself. Some appliances, such as ovens and fridges, are sometimes advertised as 'self-cleaning', meaning that they have the ability to shed contaminants from their surfaces, but presumably this is not the case for the metacleaner. This carries the further ironic implication that the metacleaner needs manual cleaning by the operator. This cleaning would hopefully be less effort that the various forms of cleaning that the appliance takes on, but it still means that manual cleaning can't be entirely eliminated.
+
+Alternatively, there could exist a separate appliance called the “meta-metacleaner” or “metacleaner cleaner” that could automatically clean the metacleaner. In that case, the question would arise of whether the "metacleaner cleaner" required user maintenance. If so, then it might require a “metacleaner cleaner cleaner”, and so on. The infinitely regressive implications of this may be what the strip terms as "very upsetting". Or it may merely be upsetting that user maintenance can't be fully eliminated.
+
+Perhaps the metacleaneronly cleans those devices which do not clean themselves.
 
