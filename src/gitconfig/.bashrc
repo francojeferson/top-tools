@@ -360,8 +360,9 @@ _upd_plugins_codex() {
   local id
   _hr "Updating Codex plugins..."
   command -v codex >/dev/null 2>&1 || { echo "codex not installed - skipped"; return; }
-  # A refresh that failed (a git clone that timed out) must not look like an update.
-  codex plugin marketplace upgrade || { echo "! Codex marketplace refresh failed - plugins not updated"; return; }
+  # Git's FSMonitor holds the staged checkout open on Windows and blocks activation.
+  GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'core.fsmonitor'='false'" \
+    codex plugin marketplace upgrade || { echo "! Codex marketplace refresh failed - plugins not updated"; return; }
   for id in $(codex plugin list | _cx_plugins); do
     codex plugin add "$id"
   done
