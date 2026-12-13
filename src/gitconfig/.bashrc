@@ -120,10 +120,12 @@ ver() {
   echo "pip: $(_ver python -m pip --version | sed 's/pip \([0-9.]*\).*/\1/')"
   echo "UV: $(_ver uv --version)"
   echo "Rust: $(_ver rustc --version)"
+  echo "Rustup: $(_ver rustup --version)"
   echo "RTK: $(_ver rtk --version)"
   echo "ClaudeCode: $(_ver claude -v)"
   echo "Codex: $(_ver codex --version)"
   echo "OpenCode: $(_ver opencode -v)"
+  _ver_winget_apps
   _ver_updates
 }
 
@@ -144,6 +146,23 @@ _winget_app_packages=(
   'Notepad++|Notepad++.Notepad++|notepad++.exe'
   'qBittorrent|qBittorrent.qBittorrent|qbittorrent.exe'
 )
+
+# Also match apps registered in Windows under an ARP ID, such as Postman.
+_ver_winget_apps() {
+  local installed entry label id version missing='not found in WinGet'
+  installed=$(winget list --accept-source-agreements --disable-interactivity 2>/dev/null) || missing='version unavailable'
+  for entry in 'PyManager|Python.PythonInstallManager' "${_winget_app_packages[@]}"; do
+    IFS='|' read -r label id _ <<< "$entry"
+    version=$(awk -F '  +' -v id="$id" -v label="$label" '
+      { sub(/\r$/, ""); split($2, arp, /\\/) }
+      ($2 == id || (arp[1] == "ARP" && arp[4] == label)) && !seen[$3]++ {
+        printf "%s%s", sep, $3
+        sep = ", "
+      }
+    ' <<< "$installed")
+    echo "$label: ${version:-$missing}"
+  done
+}
 
 # Git cannot be upgraded from inside Git Bash (that would replace the running
 # bash.exe), so `verup` only reports it, exactly as here. The rest `verup`
