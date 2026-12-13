@@ -17,3 +17,6 @@ REPOS=$HOME/repos
 
 # Where you unpack tools like gradle and node. Default: $HOME/Documents/Tools
 TOOLS=$HOME/Documents/Tools
+
+# List apps managed by Company Portal on this machine by their WinGet IDs.
+# WINGET_SKIP_IDS=(Postman.Postman VideoLAN.VLC)

@@ -109,6 +109,7 @@ _ver_gradle() {
 ver() {
   echo "Git: $(_ver git -v)"
   echo "GitHubCLI: $(_ver gh --version)"
+  echo "VS Code: $(_ver code --version)"
   echo "VSCodium: $(_ver codium --version)"
   echo "7-Zip: $(_ver 7z | sed 's/^7-Zip \([0-9.]*\).*/\1/')"
   echo "Node: $(_ver node -v)"
@@ -126,6 +127,24 @@ ver() {
   _ver_updates
 }
 
+_winget_excluded() { [[ " ${WINGET_SKIP_IDS[*]:-} " == *" $1 "* ]]; }
+
+# Display name, WinGet ID and process names that must be closed before an update.
+_winget_app_packages=(
+  'Postman|Postman.Postman|Postman.exe'
+  'VLC|VideoLAN.VLC|vlc.exe'
+  'Deno|DenoLand.Deno|deno.exe'
+  'jq|jqlang.jq|jq.exe'
+  'FFmpeg|Gyan.FFmpeg|ffmpeg.exe|ffplay.exe|ffprobe.exe'
+  'FFmpeg for yt-dlp|yt-dlp.FFmpeg|ffmpeg.exe|ffplay.exe|ffprobe.exe'
+  'yt-dlp|yt-dlp.yt-dlp|yt-dlp.exe'
+  'AWS CLI|Amazon.AWSCLI|aws.exe'
+  'calibre|calibre.calibre|calibre.exe|ebook-viewer.exe|ebook-edit.exe|calibre-server.exe|ebook-convert.exe'
+  'OBS Studio|OBSProject.OBSStudio|obs64.exe'
+  'Notepad++|Notepad++.Notepad++|notepad++.exe'
+  'qBittorrent|qBittorrent.qBittorrent|qbittorrent.exe'
+)
+
 # Git cannot be upgraded from inside Git Bash (that would replace the running
 # bash.exe), so `verup` only reports it, exactly as here. The rest `verup`
 # updates, or for a machine-wide package prints the command to run; they stay
@@ -133,19 +152,23 @@ ver() {
 # Both checks hit the network (~3s), so this runs from `ver` on demand, never
 # at shell startup. One winget call covers every winget-owned tool.
 _ver_updates() {
-  local out pair label id cur latest
+  local out entry label id cur latest
+  local -a package
   command -v winget >/dev/null 2>&1 &&
     out=$(winget upgrade --accept-source-agreements 2>/dev/null)
-  for pair in 'Git:Git.Git' \
-              'GitHubCLI:GitHub.cli' \
-              'VSCodium:VSCodium.VSCodium' \
-              '7-Zip:7zip.7zip' \
-              'Node:OpenJS.NodeJS.LTS' \
-              'PyManager:Python.PythonInstallManager' \
-              'RTK:rtk-ai.rtk'; do
-    label=${pair%%:*}; id=${pair#*:}
+  for entry in 'Git|Git.Git' \
+               'GitHubCLI|GitHub.cli' \
+               'VSCodium|VSCodium.VSCodium' \
+               '7-Zip|7zip.7zip' \
+               'Node|OpenJS.NodeJS.LTS' \
+               'PyManager|Python.PythonInstallManager' \
+               'RTK|rtk-ai.rtk' \
+               "${_winget_app_packages[@]}"; do
+    IFS='|' read -r -a package <<< "$entry"
+    label=${package[0]}; id=${package[1]}
+    _winget_excluded "$id" && continue
     case $out in
-      *"$id"*) echo "! $label update available (winget upgrade --id $id -e)" ;;
+      *" $id "*) echo "! $label update available (winget upgrade --id $id -e)" ;;
     esac
   done
 
@@ -213,7 +236,7 @@ _upd_uv() {
   esac
 }
 
-# _winget_up <id> - upgrade a winget package without ever asking the user.
+# _winget_up <id> [process names...] - upgrade without asking the user.
 # A machine-scope package (Program Files) needs admin, and unelevated winget
 # answers that with a UAC dialog, which stalls `verup` forever on a box where
 # the account cannot elevate at all. So prove the package is user-scope, or
@@ -222,7 +245,12 @@ _upd_uv() {
 # winget fails instead of prompting. winget exits non-zero for "nothing to do",
 # so the result is read from the text, not the status.
 _winget_up() {
-  local id=$1 proc=$2 out rc
+  local id=$1 proc out rc
+  shift
+  if _winget_excluded "$id"; then
+    echo "$id is excluded in .bashrc.local - skipped"
+    return
+  fi
   command -v winget >/dev/null 2>&1 || { echo "winget not installed - skipped"; return; }
   # `winget list` grows an "Available" column only when a newer version exists,
   # so its presence is the whole test. Asked first, because every bail-out
@@ -230,17 +258,19 @@ _winget_up() {
   # already current is how a warning stops being read.
   case $(winget list --id "$id" -e --accept-source-agreements 2>/dev/null) in
     *Available*) ;;
-    *"No installed package"*) echo "$id is not installed by winget - update it the way you installed it"; return ;;
+    *"No installed package"*) echo "$id has no matching installation in winget - skipped"; return ;;
     *) echo "up to date"; return ;;
   esac
   # A silent upgrade replaces files in use: it would close a running editor, or
-  # the shell this runs in, and take any AI session with it. Pass the app's
-  # process name and it is reported instead of killed.
-  if [ -n "$proc" ] && tasklist //NH //FI "IMAGENAME eq $proc" 2>/dev/null | grep -qi "$proc"; then
-    echo "! update available, but $proc is running - close it, or run:"
-    echo "    winget upgrade --id $id -e"
-    return
-  fi
+  # the shell this runs in, and take any AI session with it. Report any supplied
+  # process that is still running.
+  for proc in "$@"; do
+    if [ -n "$proc" ] && tasklist //NH //FI "IMAGENAME eq $proc" 2>/dev/null | grep -Fqi "$proc"; then
+      echo "! update available, but $proc is running - close it, or run:"
+      echo "    winget upgrade --id $id -e"
+      return
+    fi
+  done
   if ! winget list --id "$id" -e --scope user --accept-source-agreements >/dev/null 2>&1 &&
      ! net session >/dev/null 2>&1; then
     echo "! update available, but it is machine-wide and needs admin - run:"
@@ -420,10 +450,16 @@ verup_selfcheck() {
         _oc_plugins | paste -sd,)
   [ "$got" = "@dietrichgebert/ponytail,opencode-x" ] || { echo "FAIL opencode plugins: got '$got'"; rc=1; }
   got=$(winget() { echo 'No installed package found matching input criteria.'; }; _winget_up X.Y)
-  [ "$got" = 'X.Y is not installed by winget - update it the way you installed it' ] ||
+  [ "$got" = 'X.Y has no matching installation in winget - skipped' ] ||
     { echo "FAIL winget_up: unmanaged package: got '$got'"; rc=1; }
   got=$(winget() { printf '%s\n' 'Name  Id   Version  Source' 'Foo   X.Y  1.0      winget'; }; _winget_up X.Y)
   [ "$got" = 'up to date' ] || { echo "FAIL winget_up: current package: got '$got'"; rc=1; }
+  got=$(
+    winget() { [ "$1" = list ] && echo Available; }
+    tasklist() { [ "$3" = 'IMAGENAME eq ffprobe.exe' ] && echo ffprobe.exe; }
+    _winget_up Gyan.FFmpeg ffmpeg.exe ffplay.exe ffprobe.exe
+  )
+  [[ $got == *'ffprobe.exe is running'* ]] || { echo "FAIL winget_up: running ffprobe: got '$got'"; rc=1; }
   got=$(codex() { echo "codex $*" >&2; [ "$2" != marketplace ]; }; _upd_plugins_codex 2>&1)
   [[ $got == *'refresh failed'* && $got != *'plugin list'* ]] ||
     { echo "FAIL codex plugins: went on after a failed refresh: $got"; rc=1; }
@@ -455,6 +491,8 @@ verup_selfcheck() {
 # PyManager goes before Python itself: it is what installs the interpreter.
 # The AI tools go before their plugins, so the new version does its own update.
 verup() {
+  local entry
+  local -a package
   _ai_idle verup "'ver' lists what is pending." || return 1
   _upd node _winget_up OpenJS.NodeJS.LTS
   _upd npm npm install -g npm@latest
@@ -470,6 +508,11 @@ verup() {
   _upd gh _winget_up GitHub.cli gh.exe
   _upd rtk _winget_up rtk-ai.rtk
   _upd codium _winget_up VSCodium.VSCodium VSCodium.exe
+  for entry in "${_winget_app_packages[@]}"; do
+    IFS='|' read -r -a package <<< "$entry"
+    _hr "Updating ${package[0]}..."
+    _winget_up "${package[@]:1}"
+  done
   _upd 7z _winget_up 7zip.7zip 7zFM.exe
   _upd claude npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest
   _upd codex npm install -g @openai/codex@latest
