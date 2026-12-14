@@ -1,7 +1,3 @@
-# Create a ~/.bashrc file
-# This file contains commands that are specific to the Bash shell
-# Best place for aliases and bash-related functions
-
 # --- Machine-specific config ------------------------------------------------
 # This file is meant to be IDENTICAL on every machine you use, so it contains
 # no usernames and no absolute paths under /c/Users. Anything that differs per
@@ -24,7 +20,10 @@ agent_load_env() {
 }
 
 agent_start() {
-  (umask 077; ssh-agent >"$AGENT_ENV")
+  (
+    umask 077
+    mkdir -p -- "$(dirname -- "$AGENT_ENV")" && ssh-agent >"$AGENT_ENV"
+  ) || return
   . "$AGENT_ENV" >/dev/null
 }
 
@@ -172,7 +171,6 @@ _ver_winget_apps() {
 # at shell startup. One winget call covers every winget-owned tool.
 _ver_updates() {
   local out entry label id cur latest
-  local -a package
   command -v winget >/dev/null 2>&1 &&
     out=$(winget upgrade --accept-source-agreements 2>/dev/null)
   for entry in 'Git|Git.Git' \
@@ -183,8 +181,7 @@ _ver_updates() {
                'PyManager|Python.PythonInstallManager' \
                'RTK|rtk-ai.rtk' \
                "${_winget_app_packages[@]}"; do
-    IFS='|' read -r -a package <<< "$entry"
-    label=${package[0]}; id=${package[1]}
+    IFS='|' read -r label id _ <<< "$entry"
     _winget_excluded "$id" && continue
     case $out in
       *" $id "*) echo "! $label update available (winget upgrade --id $id -e)" ;;
@@ -261,8 +258,8 @@ _upd_uv() {
 # the account cannot elevate at all. So prove the package is user-scope, or
 # that we are elevated, before calling winget; otherwise just print the command
 # to run by hand. --disable-interactivity is the backstop for everything else:
-# winget fails instead of prompting. winget exits non-zero for "nothing to do",
-# so the result is read from the text, not the status.
+# winget fails instead of prompting. `winget upgrade` can return a nonzero
+# status for "nothing to do".
 _winget_up() {
   local id=$1 proc out rc
   shift
@@ -275,11 +272,18 @@ _winget_up() {
   # so its presence is the whole test. Asked first, because every bail-out
   # below prints a command to run by hand -- and nagging about a tool that is
   # already current is how a warning stops being read.
-  case $(winget list --id "$id" -e --accept-source-agreements 2>/dev/null) in
-    *Available*) ;;
-    *"No installed package"*) echo "$id has no matching installation in winget - skipped"; return ;;
-    *) echo "up to date"; return ;;
-  esac
+  rc=0
+  out=$(winget list --id "$id" -e --accept-source-agreements --disable-interactivity 2>&1) || rc=$?
+  if [[ $out == *"No installed package"* ]]; then
+    echo "$id has no matching installation in winget - skipped"
+    return
+  elif [ "$rc" -ne 0 ]; then
+    printf '%s\n' "! cannot check $id in WinGet (exit $rc)" "$out" >&2
+    return "$rc"
+  elif [[ $out != *Available* ]]; then
+    echo "up to date"
+    return
+  fi
   # A silent upgrade replaces files in use: it would close a running editor, or
   # the shell this runs in, and take any AI session with it. Report any supplied
   # process that is still running.
@@ -468,9 +472,12 @@ verup_selfcheck() {
   got=$(printf '%s' '{"plugin": ["@dietrichgebert/ponytail", "left-pad@1.3.0", ["opencode-x", {"a": 1}], "./local.js", "file:///c/p.js"]}' |
         _oc_plugins | paste -sd,)
   [ "$got" = "@dietrichgebert/ponytail,opencode-x" ] || { echo "FAIL opencode plugins: got '$got'"; rc=1; }
-  got=$(winget() { echo 'No installed package found matching input criteria.'; }; _winget_up X.Y)
+  got=$(winget() { echo 'No installed package found matching input criteria.'; return 1; }; _winget_up X.Y)
   [ "$got" = 'X.Y has no matching installation in winget - skipped' ] ||
     { echo "FAIL winget_up: unmanaged package: got '$got'"; rc=1; }
+  got=$(winget() { echo 'WinGet lookup failed' >&2; return 7; }; _winget_up X.Y 2>&1); status=$?
+  [ "$status" = 7 ] && [[ $got == *'WinGet lookup failed'* && $got != *'up to date'* ]] ||
+    { echo "FAIL winget_up: failed lookup: got '$got' (status $status)"; rc=1; }
   got=$(winget() { printf '%s\n' 'Name  Id   Version  Source' 'Foo   X.Y  1.0      winget'; }; _winget_up X.Y)
   [ "$got" = 'up to date' ] || { echo "FAIL winget_up: current package: got '$got'"; rc=1; }
   got=$(
@@ -610,9 +617,10 @@ unset _nh
 # Drop duplicate and empty entries, keeping the first of each, so `. ~/.bashrc`
 # stays idempotent. First-wins preserves the priority the prepends just set,
 # and clears any repeats inherited from the Windows PATH too.
-# Assigned only if it produced something: a missing awk/paste would otherwise
-# blank PATH and leave the shell with no commands at all.
-_path_dedup=$(printf '%s' "$PATH" | tr ':' '\n' | awk 'NF && !seen[$0]++' | paste -sd:)
+# Keep PATH if awk produces no output.
+_path_dedup=$(printf '%s\n' "${PATH//:/$'\n'}" | awk '
+  NF && !seen[$0]++ { printf "%s%s", sep, $0; sep = ":" }
+')
 [ -n "$_path_dedup" ] && PATH=$_path_dedup
 unset _path_dedup
 
@@ -667,9 +675,7 @@ CLEAN_TEMP_DAYS="${CLEAN_TEMP_DAYS:-3}"   # temp files newer than this are kept
 # Free MB on C:, used to measure what a run actually reclaimed.
 _clean_free() { df -m /c | awk 'NR==2 {print $4}'; }
 
-# `rm` is aliased to `rm -iv` above, and bash expands aliases inside function
-# bodies at parse time, so a bare `rm -rf` here would prompt for every file.
-# `command rm` bypasses the alias.
+# Bypass the interactive rm function.
 _clean_rm() { command rm -rf -- "$@" 2>/dev/null; }
 
 # _clean_dir <label> <path> - drop a cache directory if it is there.
@@ -699,13 +705,17 @@ _clean_tool() {
 # file:// URI -> a path [ -d ] can test. Byte-wise, so a percent escape above
 # 7F would decode to mojibake; _clean_ws_orphans refuses those rather than
 # mistake a live folder for a dead one.
+# Scan the original escapes once so %2520 stays a literal %20 after decoding.
 _clean_uri_path() {
   printf '%s' "${1#file:///}" | gawk '{
-    while (match($0, /%[0-9a-fA-F][0-9a-fA-F]/))
-      $0 = substr($0, 1, RSTART-1) \
-           sprintf("%c", strtonum("0x" substr($0, RSTART+1, 2))) \
-           substr($0, RSTART+3)
-    print
+    path = ""
+    rest = $0
+    while (match(rest, /%[0-9a-fA-F][0-9a-fA-F]/)) {
+      path = path substr(rest, 1, RSTART-1) \
+             sprintf("%c", strtonum("0x" substr(rest, RSTART+1, 2)))
+      rest = substr(rest, RSTART+RLENGTH)
+    }
+    print path rest
   }'
 }
 
@@ -844,12 +854,13 @@ _clean_cc_leftovers() {
 # transcript. A crash leaves a file naming a dead pid, which is not listed; the
 # image check keeps a pid that Windows has since reused from counting.
 _clean_live_claude() {
-  local f pid img
+  local f pid process img
   for f in "${1:-$HOME/.claude/sessions}"/*.json; do
     [ -f "$f" ] || continue
-    pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$f")
+    pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$f") || return 1
     [ -n "$pid" ] || continue
-    img=$(tasklist //FI "PID eq $pid" //NH //FO CSV 2>/dev/null | sed -n 's/^"\(claude\|node\)\.exe".*/\1.exe/p')
+    process=$(tasklist //FI "PID eq $pid" //NH //FO CSV 2>/dev/null) || return 1
+    img=$(sed -n 's/^"\(claude\|node\)\.exe".*/\1.exe/p' <<< "$process") || return 1
     [ -n "$img" ] && printf '%s (%s)\n' "$pid" "$img"
   done
   return 0
@@ -867,7 +878,7 @@ _clean_live_other_ai() {
 # that is still open. <hint> ends the message.
 _ai_idle() {
   local live
-  live=$(_clean_live_claude)
+  live=$(_clean_live_claude) || { echo "$1: cannot check Claude Code processes; aborting." >&2; return 1; }
   [ -z "$live" ] || { echo "$1: Claude Code is still running: ${live//$'\n'/, }. Close it first; $2" >&2; return 1; }
   live=$(_clean_live_other_ai) || { echo "$1: cannot check Codex/OpenCode processes; aborting." >&2; return 1; }
   [ -z "$live" ] || { echo "$1: Codex/OpenCode is still running: ${live//$'\n'/, }. Close it first; $2" >&2; return 1; }
@@ -1060,14 +1071,15 @@ clean_selfcheck() {
   t=$(mktemp -d "$HOME/.clean-selfcheck.XXXXXX") || return 1
   win="${t#/}"; win="${win%%/*}:/${t#/*/}"   # /c/Users/x -> c:/Users/x, as VSCodium writes it
 
-  mkdir -p "$t/live" "$t/ws/keep-live" "$t/ws/prune-dead" "$t/ws/keep-nojson" \
-           "$t/ws/keep-badescape" "$t/ws/keep-nodrive"
+  mkdir -p "$t/live" "$t/live%20folder" "$t/ws/keep-percent" "$t/ws/keep-live" \
+           "$t/ws/prune-dead" "$t/ws/keep-nojson" "$t/ws/keep-badescape" "$t/ws/keep-nodrive"
   printf '{"folder":"file:///%s/live"}\n' "${win//:/%3A}"  > "$t/ws/keep-live/workspace.json"
+  printf '{"folder":"file:///%s/live%%2520folder"}\n' "${win//:/%3A}" > "$t/ws/keep-percent/workspace.json"
   printf '{"folder":"file:///%s/gone"}\n' "${win//:/%3A}"  > "$t/ws/prune-dead/workspace.json"
   printf '{"folder":"file:///c%%3A/caf%%E9"}\n'            > "$t/ws/keep-badescape/workspace.json"
   printf '{"folder":"file:///q%%3A/nope"}\n'               > "$t/ws/keep-nodrive/workspace.json"
   _clean_ws_orphans "$t/ws" >/dev/null
-  for d in keep-live keep-nojson keep-badescape keep-nodrive; do
+  for d in keep-live keep-percent keep-nojson keep-badescape keep-nodrive; do
     [ -d "$t/ws/$d" ] || { echo "FAIL ws_orphans: deleted $d"; rc=1; }
   done
   [ -d "$t/ws/prune-dead" ] && { echo "FAIL ws_orphans: kept a dead workspace"; rc=1; }
@@ -1208,10 +1220,16 @@ clean_selfcheck() {
   mkdir -p "$t/sessions"
   printf '{"pid":111,"sessionId":"a"}\n' > "$t/sessions/111.json"
   printf '{"pid":222,"sessionId":"b"}\n' > "$t/sessions/222.json"
-  tasklist() { [ "$2" = "PID eq 111" ] && printf '"claude.exe","111","Console","1","1 K"\r\n'; }   # only pid 111 is alive
+  tasklist() {
+    if [ "$2" = "PID eq 111" ]; then
+      printf '"claude.exe","111","Console","1","1 K"\r\n'
+    fi
+  }
   live=$(_clean_live_claude "$t/sessions")
-  unset -f tasklist
   [ "$live" = "111 (claude.exe)" ] || { echo "FAIL live_claude: wanted '111 (claude.exe)', got '$live'"; rc=1; }
+  tasklist() { return 1; }
+  _clean_live_claude "$t/sessions" >/dev/null && { echo "FAIL live_claude: ignored tasklist failure"; rc=1; }
+  unset -f tasklist
 
   tasklist() { printf '"codex.exe","333","Console","1","1 K"\n"opencode-windows-x64.exe","444","Console","1","1 K"\n"editor.exe","555","Console","1","1 K"\n'; }
   live=$(_clean_live_other_ai)
@@ -1235,6 +1253,14 @@ clean_selfcheck() {
     clean -f 2>&1
   ); status=$?
   [ "$status" = 1 ] && [[ $live == *'cannot check Codex/OpenCode processes'* ]] || { echo "FAIL clean: did not stop on process check failure"; rc=1; }
+  live=$(
+    _clean_live_claude() { return 1; }
+    _clean_live_other_ai() { exit 42; }
+    _hr() { exit 42; }
+    clean -f 2>&1
+  ); status=$?
+  [ "$status" = 1 ] && [[ $live == *'cannot check Claude Code processes'* ]] ||
+    { echo "FAIL clean: did not stop on Claude Code process check failure"; rc=1; }
 
   # clean -f must keep Codex's marketplace copies (`codex plugin list` fails without
   # them) and drop only the staging folders. HOME is the fake tree, and the variables
@@ -1248,10 +1274,11 @@ clean_selfcheck() {
     _clean_live_other_ai() { :; }
     _clean_free() { echo 0; }
     _clean_codex_sessions() { :; }
-    _clean_codex_memories() { :; }
+    _clean_codex_memories() { return 23; }
     _clean_opencode_sessions() { :; }
     clean -f
-  ) >/dev/null 2>&1
+  ) >/dev/null 2>&1; status=$?
+  [ "$status" = 23 ] || { echo "FAIL clean: lost the Codex memory reset status"; rc=1; }
   [ -f "$t/home/.codex/.tmp/marketplaces/ponytail/marketplace.json" ] ||
     { echo "FAIL clean: deleted a Codex marketplace copy"; rc=1; }
   [ ! -e "$t/home/.codex/.tmp/.staging" ] && [ ! -e "$t/home/.codex/.tmp/marketplaces/.staging" ] ||
@@ -1270,7 +1297,7 @@ clean_selfcheck() {
 }
 
 clean() {
-  local CLEAN_DRY=1 before after freed
+  local CLEAN_DRY=1 before after freed rc=0
   local la="$HOME/AppData/Local" ra="$HOME/AppData/Roaming"
   if [ "$1" = "-f" ]; then
     _ai_idle "clean -f" "bare 'clean' only lists." || return 1
@@ -1404,7 +1431,7 @@ clean() {
   _hr "Codex caches"
   local codex_home="${CODEX_HOME:-$HOME/.codex}"
   _clean_codex_sessions
-  _clean_codex_memories
+  _clean_codex_memories || rc=$?
   _clean_dir  "codex cache"            "$codex_home/cache"
   _clean_file "codex models cache"     "$codex_home/models_cache.json"
   # .tmp/marketplaces/<name> is Codex's copy of a plugin marketplace, not a cache:
@@ -1431,5 +1458,6 @@ clean() {
     freed=$(( after - before ))
     [ "$freed" -lt 0 ] && freed=0
     _hr "Reclaimed $freed MB -- $(( after / 1024 )) GB free on C:"
+    return "$rc"
   fi
 }
