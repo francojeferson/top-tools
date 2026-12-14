@@ -214,6 +214,16 @@ Python: Python 3.14.6
 `verup` refuses to run while Claude Code, Codex or OpenCode is open, because it replaces their
 files. `clean -f` refuses for the same reason.
 
+`verup` updates Python only when `py` is the Python install manager (PyManager). The legacy
+launcher (`C:\Windows\py.exe`) has no `install` or `list` command. It runs a file with that name in
+the current folder. With the legacy launcher, `verup` tells you to update Python the way you
+installed it.
+
+A machine-wide package needs admin. If the shell cannot elevate, `ver` and `verup` look for Company
+Portal. When it is installed, they tell you to update the package from Company Portal or ask IT.
+When it is not, they print the `winget upgrade` command. The package scope decides this, not the
+package name. A user-scope package still updates by itself.
+
 `verup` also updates the plugins of Claude Code, Codex and OpenCode. Ponytail is included. Each CLI
 has its own update method:
 
@@ -233,7 +243,8 @@ The ponytail map does not skip `site-packages`, so a virtualenv in the project f
 context with library code. After each update, `verup` adds the skip to the Claude Code copy of
 ponytail (`_ponytail_fix`). Remove that function when ponytail skips `site-packages` itself.
 `verup_selfcheck` tests the functions that read the plugin lists and that patch ponytail. It also
-tests `_winget_up`, the Codex refresh check and the running-tool guard. `clean_selfcheck` tests the
+tests `_winget_up`, the update route (`_winget_route`), the Python launcher check (`_py_manager`),
+the Codex refresh check and the running-tool guard. `clean_selfcheck` tests the
 cleanup rules. A GitHub workflow runs both when `.bashrc` changes.
 
 ### Aliases

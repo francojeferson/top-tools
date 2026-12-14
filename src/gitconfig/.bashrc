@@ -9,6 +9,8 @@
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"  # key loaded into ssh-agent
 REPOS="${REPOS:-$HOME/repos}"                # target of the `work` alias
 TOOLS="${TOOLS:-$HOME/Documents/Tools}"      # unpacked tools (gradle, node, ...)
+PRS="${PRS:-$HOME/repos/performance-reporting-service}"
+PST="${PST:-$HOME/repos/portfolio-setup-service}"
 
 # ssh-agent: reuse one persistent agent across shells (no leak, one passphrase prompt)
 # Name of its own, and left set: both helpers below stay usable by hand after
@@ -86,6 +88,8 @@ alias claude='claude --effort max'
 # Code, Codex, or OpenCode is running, and so does `verup`, which replaces them.
 alias init='work && clean -f && verup && ver'
 alias work='cd "$REPOS"'
+alias prs='cd "$PRS" && gf'
+alias pst='cd "$PST" && gf'
 
 # Print a tool's version, or "not installed" if it is absent.
 _ver() {
@@ -184,7 +188,13 @@ _ver_updates() {
     IFS='|' read -r label id _ <<< "$entry"
     _winget_excluded "$id" && continue
     case $out in
-      *" $id "*) echo "! $label update available (winget upgrade --id $id -e)" ;;
+      *" $id "*)
+        # _company_portal first: other PCs skip the per-package scope check.
+        if _company_portal && [ "$(_winget_route "$id")" = portal ]; then
+          echo "! $label update available - machine-wide, needs admin: update it from Company Portal (or ask IT)"
+        else
+          echo "! $label update available (winget upgrade --id $id -e)"
+        fi ;;
     esac
   done
 
@@ -193,6 +203,7 @@ _ver_updates() {
   # already installed; a major bump is a deliberate migration, not an update.
   cur=$(python --version 2>/dev/null | cut -d' ' -f2)
   [ -n "$cur" ] || return 0
+  _py_manager || return 0
   latest=$(py list --online -f json "${cur%.*}" 2>/dev/null |
              grep -o '"sort-version": "[0-9][0-9.]*"' | head -n 1 | cut -d'"' -f4)
   [ -n "$latest" ] && [ "$latest" != "$cur" ] &&
@@ -252,6 +263,28 @@ _upd_uv() {
   esac
 }
 
+# Company Portal installed means IT manages this PC: it ships machine-wide updates
+# there, and policy can block winget's own try (AWS CLI: MSI error 1625). Reads the
+# per-user list of Store apps, so it costs 0.2s and needs no PowerShell.
+_company_portal() {
+  reg query 'HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages' \
+    //k //f 'Microsoft.CompanyPortal_' >/dev/null 2>&1
+}
+
+# How can this shell update package $1? Decided by the package and the PC, never by
+# the app's name. winget: user-scope, or this shell is elevated. portal: machine-wide,
+# no admin, and Company Portal is installed. admin: the same without Company Portal.
+_winget_route() {
+  if winget list --id "$1" -e --scope user --accept-source-agreements >/dev/null 2>&1 ||
+     net session >/dev/null 2>&1; then
+    echo winget
+  elif _company_portal; then
+    echo portal
+  else
+    echo admin
+  fi
+}
+
 # _winget_up <id> [process names...] - upgrade without asking the user.
 # A machine-scope package (Program Files) needs admin, and unelevated winget
 # answers that with a UAC dialog, which stalls `verup` forever on a box where
@@ -261,7 +294,7 @@ _upd_uv() {
 # winget fails instead of prompting. `winget upgrade` can return a nonzero
 # status for "nothing to do".
 _winget_up() {
-  local id=$1 proc out rc
+  local id=$1 proc out rc route
   shift
   if _winget_excluded "$id"; then
     echo "$id is excluded in .bashrc.local - skipped"
@@ -284,6 +317,13 @@ _winget_up() {
     echo "up to date"
     return
   fi
+  # On a Company Portal PC, say so before the running-process check: closing the app
+  # does not help when winget cannot install the update anyway.
+  route=$(_winget_route "$id")
+  if [ "$route" = portal ]; then
+    echo "! update available, but it is machine-wide and needs admin - update it from Company Portal (or ask IT)"
+    return
+  fi
   # A silent upgrade replaces files in use: it would close a running editor, or
   # the shell this runs in, and take any AI session with it. Report any supplied
   # process that is still running.
@@ -294,8 +334,7 @@ _winget_up() {
       return
     fi
   done
-  if ! winget list --id "$id" -e --scope user --accept-source-agreements >/dev/null 2>&1 &&
-     ! net session >/dev/null 2>&1; then
+  if [ "$route" = admin ]; then
     echo "! update available, but it is machine-wide and needs admin - run:"
     echo "    winget upgrade --id $id -e   (then approve the UAC prompt)"
     return
@@ -312,6 +351,15 @@ _winget_up() {
   [ "$rc" = 0 ] || echo "! not updated - see winget's output above, then retry: winget upgrade --id $id -e"
 }
 
+# `py` is PyManager or the legacy launcher (C:\Windows\py.exe, from the python.org
+# installer). The legacy one has no commands: `py install` or `py list` runs a file
+# of that name in the current folder. Only PyManager may get them. Matching the
+# legacy banner (not PyManager's) keeps a PyManager machine on its old path.
+_py_manager() {
+  command -v py >/dev/null 2>&1 &&
+    ! py --help 2>&1 | grep -q '^Python Launcher for Windows Version'
+}
+
 # PyManager owns the interpreter, so winget never sees it. Upgrade the minor
 # already installed; a major bump is a deliberate migration, not an update.
 # -y so a confirmation prompt cannot stall the run.
@@ -321,6 +369,8 @@ _upd_python() {
   command -v python >/dev/null 2>&1 && cur=$(python --version 2>/dev/null | cut -d' ' -f2)
   if ! command -v py >/dev/null 2>&1; then
     echo "py (PyManager) not installed - skipped"
+  elif ! _py_manager; then
+    echo "py is the legacy launcher, not PyManager - update Python the way you installed it"
   elif [ -z "$cur" ]; then
     echo "python not installed - skipped"
   else
@@ -445,7 +495,7 @@ _upd_plugins_opencode() {
 # an unmanaged package current, that a failed Codex refresh stops the Codex step,
 # and that verup stops while an AI tool runs. Run by hand after editing any of them.
 verup_selfcheck() {
-  local got rc=0 line f status
+  local got rc=0 line f status sfail cp want
   for line in 'Microsoft Build of OpenJDK (21)  Microsoft.OpenJDK.21  21.0.5  winget:Microsoft.OpenJDK.21' \
               'Eclipse Temurin JDK 21  EclipseAdoptium.Temurin.21.JDK  21.0.5  winget:EclipseAdoptium.Temurin.21.JDK' \
               'Azul Zulu 21  Azul.Zulu.21.JDK  21.0.5  winget:Azul.Zulu.21.JDK' \
@@ -486,6 +536,65 @@ verup_selfcheck() {
     _winget_up Gyan.FFmpeg ffmpeg.exe ffplay.exe ffprobe.exe
   )
   [[ $got == *'ffprobe.exe is running'* ]] || { echo "FAIL winget_up: running ffprobe: got '$got'"; rc=1; }
+  # The legacy py.exe must never see `install` or `list`; PyManager must still get both.
+  f=$(mktemp)   # the stub logs to a file: _ver_updates swallows py's output
+  got=$(
+    py() { if [ "$1" = --help ]; then echo 'Python Launcher for Windows Version 3.13.17'; else echo "py $*" >> "$f"; fi; }
+    python() { echo 'Python 3.13.17'; }
+    winget() { :; }
+    { _upd_python; _ver_updates; } 2>&1
+  )
+  [[ $got == *'legacy launcher'* && ! -s $f ]] ||
+    { echo "FAIL py: legacy launcher got a manager command: $(< "$f")"; rc=1; }
+  (
+    py() { if [ "$1" = --help ]; then echo 'Python install manager 25.0'; else echo "py $*" >> "$f"; fi; }
+    python() { echo 'Python 3.13.17'; }
+    winget() { :; }
+    _upd_python; _ver_updates
+  ) >/dev/null 2>&1
+  [ "$(< "$f")" = $'py install -u -y 3.13\npy list --online -f json 3.13' ] ||
+    { echo "FAIL py: PyManager lost its install or list call: $(< "$f")"; rc=1; }
+  command rm -f "$f"
+  # Routing: a machine-wide package with no admin goes to Company Portal on a PC that has
+  # it (even while the app runs), and keeps the winget hint on any other PC. A user-scope
+  # package goes on to winget either way. Same id X.Y in every case: the package decides.
+  for cp in 1 0; do   # 1 = Company Portal installed
+    got=$(
+      winget() { [ "$1" = list ] || return 0; [[ " $* " == *' --scope user '* ]] && return 1; echo Available; }
+      net() { return 1; }
+      tasklist() { echo app.exe; }
+      _company_portal() { return $((1 - cp)); }
+      _winget_up X.Y app.exe
+    )
+    if [ "$cp" = 1 ]; then
+      [[ $got == *'Company Portal'* && $got != *'running'* && $got != *'winget upgrade'* ]]
+    else
+      [[ $got == *'app.exe is running'* && $got != *'Company Portal'* ]]
+    fi || { echo "FAIL route: machine-wide, Company Portal=$cp, app running: got '$got'"; rc=1; }
+  done
+  got=$(
+    winget() { case $1 in list) echo Available ;; upgrade) echo UPGRADED ;; esac; }
+    _company_portal() { return 0; }
+    _winget_up X.Y
+  )
+  [[ $got == *UPGRADED* && $got != *'Company Portal'* ]] ||
+    { echo "FAIL route: a user-scope package was sent to Company Portal: got '$got'"; rc=1; }
+  # `ver`: columns are scope-check-fails (1 = machine-wide), has-Company-Portal, expected text.
+  while read -r sfail cp want; do
+    got=$(
+      winget() { case $1 in upgrade) echo 'Postman  Postman.Postman  1.0  2.0  winget' ;; list) return "$sfail" ;; esac; }
+      net() { return 1; }
+      python() { :; }
+      _company_portal() { return $((1 - cp)); }
+      _ver_updates
+    )
+    [[ $got == *"$want"* ]] ||
+      { echo "FAIL ver updates: want '$want' (machine-wide $sfail, portal $cp): got '$got'"; rc=1; }
+  done <<'EOF'
+1 1 Company Portal
+1 0 winget upgrade --id Postman.Postman -e
+0 1 winget upgrade --id Postman.Postman -e
+EOF
   got=$(codex() { echo "codex $*" >&2; [ "$2" != marketplace ]; }; _upd_plugins_codex 2>&1)
   [[ $got == *'refresh failed'* && $got != *'plugin list'* ]] ||
     { echo "FAIL codex plugins: went on after a failed refresh: $got"; rc=1; }
