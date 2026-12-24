@@ -85,7 +85,7 @@ This is the current procedure. Git history holds the earlier change notes. On VS
    ```
 
 5. If no project on the machine uses Tailwind CSS or Django, remove `bradlc.vscode-tailwindcss` and `batisteo.vscode-django`.
-6. Delete `black-formatter.args`, `isort.args` and `python.analysis.*` from your user `settings.json`. The script does not report extra keys.
+6. For each `stale key` line, delete those keys from your user `settings.json`. The script reports `black-formatter.*`, `isort.*` and `python.analysis.*` only when the extension that owns them is not installed. It does not report other extra keys.
 
 Notes:
 
