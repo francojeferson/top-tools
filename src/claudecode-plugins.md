@@ -72,12 +72,12 @@ Each machine fills in its own column. Write the number of skill calls, or `-` if
 | superpowers         | 56          | 22         | 171         |
 | ponytail            | 14          | 5          | 53          |
 | chrome-devtools-mcp | 8           | 4          | 0           |
-| skill-creator       | -           | -          | 2           |
+| skill-creator       | -           | -          | -           |
 | code-modernization  | -           | -          | -           |
 | desktop-commander   | -           | -          | -           |
 | caveman             | -           | -          | -           |
-| frontend-design     | -           | -          | 0           |
-| ralph-loop          | -           | -          | 0           |
+| frontend-design     | -           | -          | -           |
+| ralph-loop          | -           | -          | -           |
 | typescript-lsp      | -           | 0          | -           |
 
 ### Notes from the VS Code PC
@@ -97,14 +97,15 @@ tokens to each session. `typescript-lsp` adds none.
 
 ### Notes from the VS Code VDI
 
-Read on 2026-12-24 with Claude Code 2.1.357. Six plugins are installed. They add about 1,800 tokens to each session
-(`superpowers` 559, `ponytail` 580, `chrome-devtools-mcp` 487, `skill-creator` 74, `frontend-design` 54,
-`ralph-loop` 51). No `@synced` plugin is installed, so the synced plugins add nothing here.
+Read on 2026-12-24 with Claude Code 2.1.357. Three plugins are installed. They add about 1,630 tokens to each session
+(`superpowers` 559, `ponytail` 580, `chrome-devtools-mcp` 487). No `@synced` plugin is installed, so the synced
+plugins add nothing here.
 
-- Removed: nothing. The removal of `frontend-design`, `ralph-loop` and `skill-creator` needs the owner.
-- `frontend-design` and `ralph-loop`: 0 skill calls. This machine agrees that both are unusable.
-- `skill-creator`: 2 calls, the last on 2026-12-02. No `anthropic-skills:skill-creator` skill shows in the session list
-  here, so a removal leaves only `writing-skills` from superpowers. The owner decides.
+- Removed: `frontend-design` (0 skill calls), `ralph-loop` (0) and `skill-creator` (2, the last on 2026-12-02). The owner
+  agreed on 2026-12-24. The three flags now match the shared `settings.json`. Only `typescript-lsp` still differs.
+- `skill-creator`: no `anthropic-skills:skill-creator` skill shows in the session list here, so `writing-skills` from
+  superpowers is the only skill-writing help left. To get it back, run
+  `claude plugin install skill-creator@claude-plugins-official`.
 - `chrome-devtools-mcp`: 0 skill calls, and the MCP tool calls were not counted. The server starts (`claude mcp list`
   shows it as connected) and Chrome is installed. This is the answer to the VDI question below.
 - A `playwright` MCP server also runs here, outside any plugin. It does the same job as `chrome-devtools-mcp`.
