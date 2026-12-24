@@ -38,7 +38,7 @@
 | Python Debugger                  | Active     | 🟡 Medium   | Python debugging support                                |
 | Python Indent                    | Active     | 🟢 Low      | Python indentation                                      |
 | Ruff                             | Active     | 🟢 Low      | Python linting, formatting and import sorting           |
-| SonarQube for IDE                | Active     | 🟡 Medium   | Static analysis for JS, TS, Java, Python and secrets    |
+| SonarQube for IDE                | Active     | 🔴 High     | Static analysis for JS, TS, Java, Python and secrets    |
 | SVG                              | Active     | 🟢 Low      | SVG editing and visualization                           |
 | Vitest                           | Active     | 🟡 Medium   | Run and debug Vitest tests                              |
 | YAML                             | Active     | 🟡 Medium   | YAML validation, such as Kubernetes and GitHub Actions  |
