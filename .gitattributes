@@ -1,2 +1,6 @@
 # Shared Claude Code config: LF on every machine, whatever core.autocrlf says.
 src/settings-claudecode/** text eol=lf
+
+# Git Bash files: a CRLF copy in the home folder breaks bash, so keep LF on every machine.
+src/gitconfig/** text eol=lf
+*.sh text eol=lf
