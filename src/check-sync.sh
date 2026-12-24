@@ -6,10 +6,37 @@ drift=0
 
 report() { echo "$1"; drift=1; }
 
+# The live copy must have LF (a CRLF copy in the home folder is the fault that .gitattributes prevents).
+# A clone that was made before .gitattributes can still hold CRLF, so strip CR from the repo copy only.
 same_file() { # repo-file live-file
   if [ ! -e "$2" ]; then report "MISSING  $2  (from $1)"
-  elif ! cmp -s <(tr -d '\r' <"$1") <(tr -d '\r' <"$2"); then report "DIFFERS  $2  (from $1)"
+  elif ! cmp -s <(tr -d '\r' <"$1") "$2"; then report "DIFFERS  $2  (from $1)$(grep -q $'\r' "$2" && echo ', live copy has CR bytes')"
   fi
+}
+
+# A settings file is a base to merge, so check only that the live file has each shared value.
+# Extra live keys are fine: an extension can write its own keys, and an absent plugin flag is off.
+# shortcut: the comment strip is a regex, so a string that holds ",}" breaks it; use a real JSONC parser then.
+subset() { # repo-json live-json label
+  node -e '
+    const fs = require("fs");
+    const strip = s => s.replace(/^\uFEFF/, "").replace(/"(?:\\.|[^"\\])*"|\/\/.*|\/\*[\s\S]*?\*\//g, m => m[0] === "\"" ? m : "").replace(/,(\s*[}\]])/g, "$1");
+    const read = p => JSON.parse(strip(fs.readFileSync(p, "utf8")));
+    const missing = [];
+    const walk = (want, have, path) => {
+      if (Array.isArray(want)) {
+        const got = Array.isArray(have) ? have.map(x => JSON.stringify(x)) : [];
+        want.filter(x => !got.includes(JSON.stringify(x))).forEach(x => missing.push(path + " lacks " + JSON.stringify(x)));
+      } else if (want && typeof want === "object") {
+        for (const k in want) walk(want[k], have == null ? have : have[k], path ? path + " > " + k : k);
+      } else if (want !== have && !(want === false && have === undefined && path.startsWith("enabledPlugins"))) {
+        missing.push(path + " = " + JSON.stringify(have) + ", shared " + JSON.stringify(want));
+      }
+    };
+    walk(read(process.argv[1]), read(process.argv[2]), "");
+    missing.forEach(m => console.log(process.argv[3] + "   " + m));
+    process.exit(missing.length ? 1 : 0);
+  ' "$@"
 }
 
 for f in .bashrc .bash_profile .gitconfig .inputrc; do same_file "gitconfig/$f" "$HOME/$f"; done
@@ -18,35 +45,20 @@ for f in AGENTS.md CLAUDE.md RTK.md skills/verify-at-destination/SKILL.md; do
   same_file "settings-claudecode/$f" "$HOME/.claude/$f"
 done
 
-# The Claude settings file is a base to merge, so check only that the live file has each shared value.
 if [ ! -e "$HOME/.claude/settings.json" ]; then
   report "MISSING  $HOME/.claude/settings.json  (from settings-claudecode/settings.json)"
 else
-  node -e '
-    const fs = require("fs");
-    const read = p => JSON.parse(fs.readFileSync(p, "utf8"));
-    const missing = [];
-    const walk = (want, have, path) => {
-      if (Array.isArray(want)) {
-        const got = Array.isArray(have) ? have.map(x => JSON.stringify(x)) : [];
-        want.filter(x => !got.includes(JSON.stringify(x))).forEach(x => missing.push(path + " lacks " + JSON.stringify(x)));
-      } else if (want && typeof want === "object") {
-        for (const k in want) walk(want[k], have == null ? have : have[k], path ? path + " > " + k : k);
-      } else if (want !== have && !(want === false && have === undefined)) { // an absent plugin flag is off
-        missing.push(path + " = " + JSON.stringify(have) + ", shared " + JSON.stringify(want));
-      }
-    };
-    walk(read(process.argv[1]), read(process.argv[2]), "");
-    missing.forEach(m => console.log("CLAUDE   " + m));
-    process.exit(missing.length ? 1 : 0);
-  ' settings-claudecode/settings.json "$HOME/.claude/settings.json" || drift=1
+  subset settings-claudecode/settings.json "$HOME/.claude/settings.json" CLAUDE || drift=1
 fi
 
 for editor in code:Code codium:VSCodium; do
   cli=${editor%:*}
   command -v "$cli" >/dev/null || continue
-  same_file settings-vscode/settings.json "${APPDATA:-$HOME/.config}/${editor#*:}/User/settings.json"
-  want=$(sed 's/#.*//' settings-vscode/extensions.txt | tr -d ' \r' | grep .)
+  live=${APPDATA:-$HOME/.config}/${editor#*:}/User/settings.json
+  if [ ! -e "$live" ]; then report "MISSING  $live  (from settings-vscode/settings.json)"
+  else subset settings-vscode/settings.json "$live" "$cli settings" || drift=1
+  fi
+  want=$(sed 's/#.*//' settings-vscode/extensions.txt | tr -d ' \r' | tr '[:upper:]' '[:lower:]' | grep .)
   [ "$cli" = codium ] && want=$(printf '%s\n' "$want" | grep -vx ms-python.vscode-pylance | sed 's/^maattdd\.gitless$/maaeettdd.gitless/')
   have=$("$cli" --list-extensions | tr -d '\r' | tr '[:upper:]' '[:lower:]')
   for id in $(comm -23 <(printf '%s\n' "$want" | sort) <(printf '%s\n' "$have" | sort)); do report "$cli: not installed  $id"; done
