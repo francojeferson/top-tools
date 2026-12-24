@@ -72,26 +72,26 @@ Each machine fills in its own column. Write the number of skill calls, or `-` if
 | superpowers         | 56          | 22         | ?           |
 | ponytail            | 14          | 5          | ?           |
 | chrome-devtools-mcp | 8           | 4          | ?           |
-| skill-creator       | -           | 0          | ?           |
+| skill-creator       | -           | -          | ?           |
 | code-modernization  | -           | -          | ?           |
 | desktop-commander   | -           | -          | ?           |
 | caveman             | -           | -          | ?           |
-| frontend-design     | -           | 1          | ?           |
-| ralph-loop          | -           | 0          | ?           |
+| frontend-design     | -           | -          | ?           |
+| ralph-loop          | -           | -          | ?           |
+| typescript-lsp      | -           | 0          | ?           |
 
 ### Notes from the VS Code PC
 
-Read on 2026-12-24 with Claude Code 2.1.299. The six installed plugins add about 2,800 tokens to each session.
-`superpowers`, `ponytail` and `chrome-devtools-mcp` add about 2,500 of these.
+Read on 2026-12-24 with Claude Code 2.1.299. `superpowers`, `ponytail` and `chrome-devtools-mcp` add about 2,500
+tokens to each session. `typescript-lsp` adds none.
 
-- `skill-creator`: **agree** with removal. This machine writes skills, but it has both replacements.
-- `frontend-design`: **agree** with removal, because the owner marked it unusable. It had 1 call, on 2026-11-26.
-- `ralph-loop`: **agree** with removal. It had no skill call. Its `pluginUsage` count can come from its `Stop` hook.
-- These three plugins were still installed here on this date, so `check-sync.sh` reports them.
+- Removed: `skill-creator` (0 calls), `frontend-design` (1 call, on 2026-11-26) and `ralph-loop` (0 skill calls). This
+  machine agrees with the VSCodium PC.
+- Installed: `typescript-lsp`.
 - `chrome-devtools-mcp`: **disagree** with the move to project scope on this machine. `pluginUsage` shows 1,363, and
   the plugin has no hook. These are probably MCP tool calls, but this was not checked.
 - `chrome-devtools-mcp` starts here. `claude plugin list` says that some packages were not installed, but the tools load.
-- Synced plugins: 26, about 10,400 tokens in each session, with no skill call. They are on. The owner has not decided.
+- Synced plugins: 26 added about 10,400 tokens to each session, with no skill call. The owner turned all 26 off.
 - No other plugin is installed.
 - Graphify: Python 3.14.11 and `uv` are present. It is not installed.
 
