@@ -19,6 +19,12 @@
 # [core]
 # 	sshCommand = \"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\ssh.exe\"
 
+# Optional: the editor that git starts for commit messages and rebases. A per-user install has the
+# user name in its path, so the line cannot live in the shared ~/.gitconfig. Put it here, not there.
+# [core]
+# 	editor = \"C:/Users/you/AppData/Local/Programs/VSCodium/bin/codium\" --wait
+# 	editor = \"C:/Users/you/AppData/Local/Programs/Microsoft VS Code/bin/code\" --wait
+
 # Optional: per-machine signing key.
 # [user]
 # 	signingkey = ABCD1234

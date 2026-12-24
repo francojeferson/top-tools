@@ -64,6 +64,8 @@
     "editor.tabSize": 4, // PEP 8; global tabSize 2 + detectIndentation off would mix indents
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
+  // Default is editorFirst: ruff.lineLength would override the line-length of a project (for example 79)
+  "ruff.configurationPreference": "filesystemFirst",
   "ruff.lineLength": 120,
   "yaml.schemas": { "kubernetes": "k8s/**/*.yaml" },
   "debugpy.debugJustMyCode": false,

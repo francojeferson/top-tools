@@ -47,7 +47,10 @@
 | Vitest                           | Active     | 🟡 Medium   | Run and debug Vitest tests                              |
 | YAML                             | Active     | 🟡 Medium   | YAML validation, such as Kubernetes and GitHub Actions  |
 | AREPL                            | Standby    | 🟡 Medium   | Real-time Python code evaluation                        |
+| Dart                             | Standby    | 🟡 Medium   | Dart language support. For Flutter projects             |
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
+| Flutter                          | Standby    | 🟡 Medium   | Run, debug and hot reload. For Flutter projects         |
+| Markdown Preview Mermaid Support | Standby    | 🟢 Low      | Mermaid diagrams in preview. For repos that use them    |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
@@ -115,8 +118,26 @@ Change of 2026-12-24 (second): Error Lens, Pretty TypeScript Errors, SonarQube f
    code --install-extension ms-playwright.playwright
    ```
 
-2. On VSCodium, the Open VSX listing of these four extensions was not checked. If `codium --install-extension` says an extension is not found, skip it and note that in the table.
+2. On VSCodium, all four extensions are on Open VSX. Checked with the Open VSX API on 2026-12-24. All four install with `codium --install-extension`. If one is not found later, skip it and note that in the table.
 3. To find other drift, compare `code --list-extensions` with the Active rows of the table.
+
+Change of 2026-12-24 (third): Dart, Flutter and Markdown Preview Mermaid Support are new Standby extensions. Ruff now uses the configuration of each project first.
+
+1. Install a Standby extension only on a machine that has a project that needs it.
+
+   ```bash
+   code --install-extension Dart-Code.dart-code
+   code --install-extension Dart-Code.flutter
+   code --install-extension bierner.markdown-mermaid
+   ```
+
+2. In your user `settings.json`, add this key before `ruff.lineLength`. The default is `editorFirst`. With that default, `ruff.lineLength` overrides the `line-length` of every project. The editor then formats at 120 columns, but `ruff check` in the project uses its own value.
+
+   ```jsonc
+   "ruff.configurationPreference": "filesystemFirst",
+   ```
+
+3. The table does not list these extensions. They are installed on the VSCodium machine only: `codertesla.wtf-commit`, `dsznajder.es7-react-js-snippets`, `openai.chatgpt` with `openai.codex-audio`, and `qwtel.sqlite-viewer`. If you also use one on a VS Code machine, add a row for it.
 
 If `code --install-extension` fails with `self signed certificate in certificate chain`, a proxy replaces the TLS certificate. Make the command trust the system certificate store. Do not turn off TLS checks.
 
