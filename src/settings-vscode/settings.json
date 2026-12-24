@@ -185,6 +185,9 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
 
+  // The default, listed so that check-sync.sh flags a machine that still has the old false
+  "css.validate": true,
+
   // Terminal settings - Optimized for performance
   "terminal.integrated.gpuAcceleration": "on",
   "terminal.integrated.defaultProfile.windows": "Git Bash",
