@@ -37,6 +37,7 @@ Change one with a commit that says why.
 - Effort is `xhigh`. No `CLAUDE_CODE_EFFORT_LEVEL` anywhere. The 5.5 models need their own `effortLevel` under `modelSettings` (`5c7aaca`, `85221d9`).
 - Eleven plugins are off. They showed no use on one machine (`0dece53`). Turn one on if your machine uses it.
 - `frontend-design` and `ralph-loop` are off. The owner marked them unusable on 2026-12-24. This replaces the earlier decision that kept `ralph-loop` on (`a69336f`). Do not turn them on.
+- `skill-creator` is off and uninstalled on the VSCodium PC (2026-12-24). It had no call in seven months, and `anthropic-skills:skill-creator` and superpowers `writing-skills` cover the job. Turn it on only on a machine that writes skills and has neither.
 - `PONYTAIL_SUBAGENT_MATCHER` limits the ponytail rules to the `general-purpose` and `claude` agents (`a69336f`).
 - Every listed model keeps a 1,000,000 auto-compact window. It was kept on purpose with `/autocompact keep all` on 2026-12-07. See "Auto-compact window" below.
 - Do not use `rtk find`, `rtk grep`, or `rtk rg`. Read a full commit message with `rtk bypass git log` (`9ad937a`, `6e22c12`, `6443035`).
