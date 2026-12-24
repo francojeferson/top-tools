@@ -26,28 +26,25 @@
 | Extension Name                   | Status     | Performance | Notes/Replacement                                       |
 | -------------------------------- | ---------- | ----------- | ------------------------------------------------------- |
 | autoDocstring                    | Active     | 🟢 Low      | Generating docstrings for Python                        |
-| Bookmarks                        | Active     | 🟢 Low      | Code navigation                                         |
+| Claude Code                      | Active     | 🟡 Medium   | AI code assistant                                       |
 | Cline                            | Active     | 🟡 Medium   | AI code assistant                                       |
-| ES7+ Snippets                    | Active     | 🟢 Low      | JavaScript and React/Redux snippets                     |
+| Editor Config                    | Active     | 🟢 Low      | Maintain consistent coding styles                       |
 | ESLint                           | Active     | 🟢 Low      | JavaScript and TypeScript linting and code quality tool |
-| JavaScript ES6 snippets          | Active     | 🟢 Low      | JavaScript code snippets                                |
+| GitLess                          | Active     | 🟢 Low      | Git blame and history. Open VSX ID: `maaeettdd.gitless` |
 | markdownlint                     | Active     | 🟢 Low      | Linting for Markdown files to ensure style consistency  |
-| Markdown Preview GitHub          | Active     | 🟢 Low      | GitHub-flavored Markdown preview                        |
-| Markdown Preview Mermaid Support | Active     | 🟢 Low      | Mermaid diagram support                                 |
 | Prettier                         | Active     | 🟢 Low      | Code formatter                                          |
+| Pylance                          | Active     | 🔴 High     | Python language server. Not available on VSCodium       |
 | Python                           | Active     | 🟡 Medium   | Python development environment                          |
 | Python Debugger                  | Active     | 🟡 Medium   | Python debugging support                                |
+| Python Environments              | Active     | 🟡 Medium   | Managing Python environments                            |
 | Python Indent                    | Active     | 🟢 Low      | Python indentation                                      |
 | Ruff                             | Active     | 🟢 Low      | Python linting, formatting and import sorting           |
 | SVG                              | Active     | 🟢 Low      | SVG editing and visualization                           |
 | Vitest                           | Active     | 🟡 Medium   | Run and debug Vitest tests                              |
-| WakaTime                         | Active     | 🟢 Low      | Time tracking for developers                            |
 | YAML                             | Active     | 🟡 Medium   | YAML validation, such as Kubernetes and GitHub Actions  |
 | AREPL                            | Standby    | 🟡 Medium   | Real-time Python code evaluation                        |
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
-| Editor Config                    | Standby    | 🟢 Low      | Maintain consistent coding styles                       |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
-| Python Environment Manager       | Standby    | 🟡 Medium   | Managing Python environments                            |
 | Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
 | Auto Commit Message              | Replaced   | 🟢 Low      | Keyboard shortcuts                                      |
@@ -61,6 +58,7 @@
 | GitHub Copilot                   | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 | IntelliCode                      | Deprecated | 🔴 High     | Not available on VSCodium                               |
 | Minify                           | Deprecated | 🟡 Medium   | Not available on VSCodium                               |
+| Python Environment Manager       | Deprecated | 🟡 Medium   | Replaced by Python Environments                         |
 | Smart Column Indenter            | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 
 ---
