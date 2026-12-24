@@ -46,6 +46,7 @@
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
 | Playwright Test for VSCode       | Standby    | 🟡 Medium   | Run and debug tests. For projects with Playwright tests |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
+| Pylance                          | Standby    | 🔴 High     | VS Code only. For projects that need type checking      |
 | Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
 | Auto Commit Message              | Replaced   | 🟢 Low      | Keyboard shortcuts                                      |
@@ -62,7 +63,6 @@
 | GitHub Copilot                   | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 | IntelliCode                      | Deprecated | 🔴 High     | Not available on VSCodium                               |
 | Minify                           | Deprecated | 🟡 Medium   | Not available on VSCodium                               |
-| Pylance                          | Deprecated | 🔴 High     | Not available on VSCodium                               |
 | Python Environment Manager       | Deprecated | 🟡 Medium   | Replaced by Python                                      |
 | Smart Column Indenter            | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 
