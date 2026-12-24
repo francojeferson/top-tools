@@ -62,10 +62,10 @@
   // Python development settings
   "[python]": {
     "editor.tabSize": 4, // PEP 8; global tabSize 2 + detectIndentation off would mix indents
-    "editor.defaultFormatter": "ms-python.black-formatter"
+    "editor.defaultFormatter": "charliermarsh.ruff"
   },
-  "black-formatter.args": ["--line-length", "120"],
-  "isort.args": ["--profile", "black", "--line-length", "120"],
+  "ruff.lineLength": 120,
+  "yaml.schemas": { "kubernetes": "k8s/**/*.yaml" },
   "debugpy.debugJustMyCode": false,
   // python.analysis.* is read by Pylance, which only exists on VS Code (VSCodium ignores these)
   "python.analysis.typeCheckingMode": "basic",

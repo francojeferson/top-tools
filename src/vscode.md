@@ -26,12 +26,10 @@
 | Extension Name                   | Status     | Performance | Notes/Replacement                                       |
 | -------------------------------- | ---------- | ----------- | ------------------------------------------------------- |
 | autoDocstring                    | Active     | 🟢 Low      | Generating docstrings for Python                        |
-| Black Formatter                  | Active     | 🟢 Low      | Python formatting                                       |
 | Bookmarks                        | Active     | 🟢 Low      | Code navigation                                         |
 | Cline                            | Active     | 🟡 Medium   | AI code assistant                                       |
 | ES7+ Snippets                    | Active     | 🟢 Low      | JavaScript and React/Redux snippets                     |
 | ESLint                           | Active     | 🟢 Low      | JavaScript and TypeScript linting and code quality tool |
-| isort                            | Active     | 🟢 Low      | Python import sorting                                   |
 | JavaScript ES6 snippets          | Active     | 🟢 Low      | JavaScript code snippets                                |
 | markdownlint                     | Active     | 🟢 Low      | Linting for Markdown files to ensure style consistency  |
 | Markdown Preview GitHub          | Active     | 🟢 Low      | GitHub-flavored Markdown preview                        |
@@ -40,25 +38,71 @@
 | Python                           | Active     | 🟡 Medium   | Python development environment                          |
 | Python Debugger                  | Active     | 🟡 Medium   | Python debugging support                                |
 | Python Indent                    | Active     | 🟢 Low      | Python indentation                                      |
+| Ruff                             | Active     | 🟢 Low      | Python linting, formatting and import sorting           |
 | SVG                              | Active     | 🟢 Low      | SVG editing and visualization                           |
-| Tailwind CSS IntelliSense        | Active     | 🟡 Medium   | Tailwind CSS tooling                                    |
+| Vitest                           | Active     | 🟡 Medium   | Run and debug Vitest tests                              |
 | WakaTime                         | Active     | 🟢 Low      | Time tracking for developers                            |
+| YAML                             | Active     | 🟡 Medium   | YAML validation, such as Kubernetes and GitHub Actions  |
 | AREPL                            | Standby    | 🟡 Medium   | Real-time Python code evaluation                        |
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
 | Editor Config                    | Standby    | 🟢 Low      | Maintain consistent coding styles                       |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Python Environment Manager       | Standby    | 🟡 Medium   | Managing Python environments                            |
+| Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
 | Auto Commit Message              | Replaced   | 🟢 Low      | Keyboard shortcuts                                      |
 | Auto Rename Tag                  | Replaced   | 🟢 Low      | Native settings                                         |
+| Black Formatter                  | Replaced   | 🟢 Low      | Ruff                                                    |
 | Cody                             | Replaced   | 🔴 High     | Cline                                                   |
 | Color Highlight                  | Replaced   | 🟢 Low      | Native settings                                         |
 | Continue                         | Replaced   | 🔴 High     | Cline                                                   |
+| isort                            | Replaced   | 🟢 Low      | Ruff                                                    |
 | Material Icon Theme              | Replaced   | 🟢 Low      | Native settings                                         |
 | GitHub Copilot                   | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 | IntelliCode                      | Deprecated | 🔴 High     | Not available on VSCodium                               |
 | Minify                           | Deprecated | 🟡 Medium   | Not available on VSCodium                               |
 | Smart Column Indenter            | Deprecated | 🟢 Low      | Not available on VSCodium                               |
+
+---
+
+## Update an Existing Machine
+
+Change of 2026-12-24: Ruff replaces Black Formatter and isort. YAML and Vitest are new.
+
+On VSCodium, type `codium` in place of `code`.
+
+1. Install the new extensions.
+
+   ```bash
+   code --install-extension charliermarsh.ruff
+   code --install-extension redhat.vscode-yaml
+   code --install-extension vitest.explorer
+   ```
+
+2. Remove the replaced extensions.
+
+   ```bash
+   code --uninstall-extension ms-python.black-formatter
+   code --uninstall-extension ms-python.isort
+   ```
+
+3. If no project on the machine uses Tailwind CSS or Django, remove these extensions.
+
+   ```bash
+   code --uninstall-extension bradlc.vscode-tailwindcss
+   code --uninstall-extension batisteo.vscode-django
+   ```
+
+4. In your user `settings.json`, delete `black-formatter.args` and `isort.args`.
+5. Add or replace these keys. The full file is [settings.json](settings-vscode/settings.json).
+
+   ```jsonc
+   "[python]": { "editor.tabSize": 4, "editor.defaultFormatter": "charliermarsh.ruff" },
+   "ruff.lineLength": 120,
+   "yaml.schemas": { "kubernetes": "k8s/**/*.yaml" },
+   ```
+
+Automatic extension updates are off, so update extensions by hand.
 
 ---
 
