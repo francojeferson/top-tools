@@ -35,4 +35,5 @@ This repo holds the Claude Code files that several machines share. They sit in `
 
 - Make one change per commit. Another machine can then revert it alone.
 - State what you tested. End the message with "Notes for other machines".
+- Before you remove a shared setting or extension, read "Keep Machines in Sync" in `README.md`. `src/check-sync.sh` does not see every removal.
 - Act only on commits pushed to this repo. Do not act on pull requests or issues from other people.
