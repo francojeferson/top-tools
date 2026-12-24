@@ -70,76 +70,28 @@
 
 ## Update an Existing Machine
 
-Change of 2026-12-24: Ruff replaces Black Formatter and isort. YAML and Vitest are new.
+This is the current procedure. Git history holds the earlier change notes. On VSCodium, type `codium` in place of `code`.
 
-On VSCodium, type `codium` in place of `code`.
-
-1. Install the new extensions.
-
-   ```bash
-   code --install-extension charliermarsh.ruff
-   code --install-extension redhat.vscode-yaml
-   code --install-extension vitest.explorer
-   ```
-
-2. Remove the replaced extensions.
+1. From the repo root, run `bash src/check-sync.sh`.
+2. For each `not installed` line, run `code --install-extension ID`.
+3. For each `settings` line, copy that key from [settings.json](settings-vscode/settings.json) into your user `settings.json`.
+4. Remove the extensions that this setup no longer uses. An error for an absent extension is safe to ignore.
 
    ```bash
-   code --uninstall-extension ms-python.black-formatter
-   code --uninstall-extension ms-python.isort
+   for id in ms-python.black-formatter ms-python.isort saoudrizwan.claude-dev bierner.markdown-mermaid \
+     Dart-Code.flutter Dart-Code.dart-code ms-python.vscode-python-envs ms-python.vscode-pylance; do
+     code --uninstall-extension "$id"
+   done
    ```
 
-3. If no project on the machine uses Tailwind CSS or Django, remove these extensions.
+5. If no project on the machine uses Tailwind CSS or Django, remove `bradlc.vscode-tailwindcss` and `batisteo.vscode-django`.
+6. Delete `black-formatter.args`, `isort.args` and `python.analysis.*` from your user `settings.json`. The script does not report extra keys.
 
-   ```bash
-   code --uninstall-extension bradlc.vscode-tailwindcss
-   code --uninstall-extension batisteo.vscode-django
-   ```
+Notes:
 
-4. In your user `settings.json`, delete `black-formatter.args` and `isort.args`.
-5. Add or replace these keys. The full file is [settings.json](settings-vscode/settings.json).
-
-   ```jsonc
-   "[python]": { "editor.tabSize": 4, "editor.defaultFormatter": "charliermarsh.ruff" },
-   "ruff.lineLength": 120,
-   "yaml.schemas": { "kubernetes": "k8s/**/*.yaml" },
-   ```
-
-Change of 2026-12-24 (second): Error Lens, Pretty TypeScript Errors, SonarQube for IDE and Playwright Test for VSCode are new.
-
-1. Install the new extensions. Install Playwright Test only on a machine that has a project with Playwright tests.
-
-   ```bash
-   code --install-extension usernamehw.errorlens
-   code --install-extension yoavbls.pretty-ts-errors
-   code --install-extension SonarSource.sonarlint-vscode
-   code --install-extension ms-playwright.playwright
-   ```
-
-2. On VSCodium, all four extensions are on Open VSX. Checked with the Open VSX API on 2026-12-24. All four install with `codium --install-extension`. If one is not found later, skip it and note that in the table.
-3. In your user `settings.json`, add `"sonarlint.disableTelemetry": true`. SonarQube for IDE sends usage data by default.
-4. To find other drift, run `bash src/check-sync.sh` from the repo root. It compares this machine with [extensions.txt](settings-vscode/extensions.txt) and the shared files.
-
-Change of 2026-12-24 (third): Ruff now uses the configuration of each project first.
-
-1. In your user `settings.json`, add this key before `ruff.lineLength`. The default is `editorFirst`. With that default, `ruff.lineLength` overrides the `line-length` of every project. The editor then formats at 120 columns, but `ruff check` in the project uses its own value.
-
-   ```jsonc
-   "ruff.configurationPreference": "filesystemFirst",
-   ```
-
-Change of 2026-12-24 (fourth): the shared list holds only extensions that have the same ID on the Microsoft Marketplace and on Open VSX. Pylance and GitLess leave it. Python Environments, Dart and Flutter also leave it.
-
-1. If Dart or Flutter is installed, remove both. The Flutter project is legacy. Remove Flutter first, because it depends on Dart.
-
-   ```bash
-   code --uninstall-extension Dart-Code.flutter
-   code --uninstall-extension Dart-Code.dart-code
-   ```
-
-2. Keep Pylance or GitLess if you use it. `check-sync.sh` then lists it as "not in the list", for information only. Pylance has no VSCodium build. GitLess has a different ID on each store.
-3. Python Environments is not necessary. The Python extension leaves it off (`python.useEnvironmentsExtension` is `false`). Remove it if you want.
-4. The three `python.analysis.*` keys are no longer in the shared settings.json. If you keep Pylance, keep them in your own file.
+- The Python extension installs Pylance and Python Environments with it. After a new install, repeat step 4 for them.
+- Keep any of these extensions if a project on the machine needs it. The script then lists it as `not in the list`, for information only. If you keep Pylance, keep its `python.analysis.*` keys.
+- Each ID in [extensions.txt](settings-vscode/extensions.txt) was in the store of its editor on 2026-12-24.
 
 If `code --install-extension` fails with `self signed certificate in certificate chain`, a proxy replaces the TLS certificate. Make the command trust the system certificate store. Do not turn off TLS checks.
 
