@@ -50,7 +50,6 @@
 | Dart                             | Standby    | 🟡 Medium   | Dart language support. For Flutter projects             |
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
 | Flutter                          | Standby    | 🟡 Medium   | Run, debug and hot reload. For Flutter projects         |
-| Markdown Preview Mermaid Support | Standby    | 🟢 Low      | Mermaid diagrams in preview. For repos that use them    |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
@@ -61,6 +60,7 @@
 | Color Highlight                  | Replaced   | 🟢 Low      | Native settings                                         |
 | Continue                         | Replaced   | 🔴 High     | Cline                                                   |
 | isort                            | Replaced   | 🟢 Low      | Ruff                                                    |
+| Markdown Preview Mermaid Support | Replaced   | 🟢 Low      | Built-in Mermaid preview (seen in VS Code 1.151)        |
 | Material Icon Theme              | Replaced   | 🟢 Low      | Native settings                                         |
 | GitHub Copilot                   | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 | IntelliCode                      | Deprecated | 🔴 High     | Not available on VSCodium                               |
@@ -122,14 +122,13 @@ Change of 2026-12-24 (second): Error Lens, Pretty TypeScript Errors, SonarQube f
 3. In your user `settings.json`, add `"sonarlint.disableTelemetry": true`. SonarQube for IDE sends usage data by default.
 4. To find other drift, compare `code --list-extensions` with the Active rows of the table.
 
-Change of 2026-12-24 (third): Dart, Flutter and Markdown Preview Mermaid Support are new Standby extensions. Ruff now uses the configuration of each project first.
+Change of 2026-12-24 (third): Dart and Flutter are new Standby extensions. Ruff now uses the configuration of each project first.
 
 1. Install a Standby extension only on a machine that has a project that needs it.
 
    ```bash
    code --install-extension Dart-Code.dart-code
    code --install-extension Dart-Code.flutter
-   code --install-extension bierner.markdown-mermaid
    ```
 
 2. In your user `settings.json`, add this key before `ruff.lineLength`. The default is `editorFirst`. With that default, `ruff.lineLength` overrides the `line-length` of every project. The editor then formats at 120 columns, but `ruff check` in the project uses its own value.
