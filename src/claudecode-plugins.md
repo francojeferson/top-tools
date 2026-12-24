@@ -185,7 +185,8 @@ memory use is not measured.
 
 If the owner agrees, do these steps on a machine that edits TypeScript:
 
-1. Run `npm install -g typescript-language-server typescript`.
+1. Run `npm install -g typescript-language-server@6 typescript@6`. Keep the `@6` on `typescript`: version 7 has no
+   `tsserver.js`, and the server needs that file.
 2. Run `claude plugin install typescript-lsp@claude-plugins-official`.
 3. In each project, install the packages. Without them, the server reports false import errors.
 
