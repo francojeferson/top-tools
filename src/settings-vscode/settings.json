@@ -185,11 +185,7 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
 
-  // Tailwind CSS settings
-  "tailwindCSS.emmetCompletions": true,
-  "tailwindCSS.colorDecorators": true,
-  "tailwindCSS.validate": true,
-  "tailwindCSS.suggestions": true,
+  // CSS settings
   "css.validate": false,
 
   // Terminal settings - Optimized for performance

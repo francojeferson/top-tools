@@ -47,7 +47,7 @@
 | Playwright Test for VSCode       | Standby    | 🟡 Medium   | Run and debug tests. For projects with Playwright tests |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Pylance                          | Standby    | 🔴 High     | VS Code only. For projects that need type checking      |
-| Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
+| Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | Tailwind projects. Set `tailwindCSS.emmetCompletions`   |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
 | Auto Commit Message              | Replaced   | 🟢 Low      | Keyboard shortcuts                                      |
 | Auto Rename Tag                  | Replaced   | 🟢 Low      | Native settings                                         |
@@ -85,7 +85,7 @@ This is the current procedure. Git history holds the earlier change notes. On VS
    ```
 
 5. If no project on the machine uses Tailwind CSS or Django, remove `bradlc.vscode-tailwindcss` and `batisteo.vscode-django`.
-6. For each `stale key` line, delete those keys from your user `settings.json`. The script reports `black-formatter.*`, `isort.*` and `python.analysis.*` only when the extension that owns them is not installed. It does not report other extra keys.
+6. For each `stale key` line, delete those keys from your user `settings.json`. The script reports `black-formatter.*`, `isort.*`, `python.analysis.*` and `tailwindCSS.*` only when the extension that owns them is not installed. It does not report other extra keys.
 
 Notes:
 

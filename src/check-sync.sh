@@ -65,7 +65,7 @@ for editor in code:Code codium:VSCodium; do
   # Extra extensions are information only: a project or an employer can need them.
   for id in $(comm -13 <(printf '%s\n' "$want" | sort) <(printf '%s\n' "$have" | sort)); do echo "$cli: not in the list  $id"; done
   # A key without its extension does nothing, and the settings editor shows it as unknown. The subset check cannot see extra keys.
-  for pair in python.analysis.:ms-python.vscode-pylance black-formatter.:ms-python.black-formatter isort.:ms-python.isort; do
+  for pair in python.analysis.:ms-python.vscode-pylance black-formatter.:ms-python.black-formatter isort.:ms-python.isort tailwindCSS.:bradlc.vscode-tailwindcss; do
     [ -e "$live" ] && grep -qE "^[[:space:]]*\"${pair%:*}" "$live" && ! grep -qx "${pair#*:}" <<<"$have" &&
       report "$cli settings   stale key ${pair%:*}*  (${pair#*:} is not installed)"
   done
