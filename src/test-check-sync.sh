@@ -52,4 +52,9 @@ on=$(grep -m1 -oE '"[a-z0-9-]+@[a-z0-9-]+": true' settings-claudecode/settings.j
 fresh; sed -i "/\"$off\"/d" "$T/home/.claude/settings.json";    t "a plugin flag that is false may be absent" 0 "in sync"
 fresh; sed -i "/\"$on\"/d" "$T/home/.claude/settings.json";     t "a plugin flag that is true must be present" 1 "$on"
 
+# The script skips a line it cannot read, and the cases above build their lists the same way, so check the format here.
+bad=$(tr -d '\r' <settings-vscode/extensions.txt | sed 's/#.*//' | grep -vE '^[[:space:]]*([A-Za-z0-9-]+\.[A-Za-z0-9_.-]+([[:space:]]+(code|codium))?)?[[:space:]]*$')
+if [ -z "$bad" ]; then echo "ok    every line of extensions.txt is an ID with an optional editor"
+else echo "FAIL  extensions.txt has a line that check-sync.sh cannot read: $bad"; failed=1; fi
+
 exit "$failed"
