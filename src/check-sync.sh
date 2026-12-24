@@ -58,7 +58,8 @@ for editor in code:Code codium:VSCodium; do
   if [ ! -e "$live" ]; then report "MISSING  $live  (from settings-vscode/settings.json)"
   else subset settings-vscode/settings.json "$live" "$cli settings" || drift=1
   fi
-  want=$(sed 's/#.*//' settings-vscode/extensions.txt | tr -d ' \r' | tr '[:upper:]' '[:lower:]' | grep .)
+  # A line is "id" for both editors, or "id code" / "id codium" for one.
+  want=$(tr -d '\r' <settings-vscode/extensions.txt | sed 's/#.*//' | awk -v cli="$cli" 'NF && ($2 == "" || $2 == cli) {print tolower($1)}')
   have=$("$cli" --list-extensions | tr -d '\r' | tr '[:upper:]' '[:lower:]')
   for id in $(comm -23 <(printf '%s\n' "$want" | sort) <(printf '%s\n' "$have" | sort)); do report "$cli: not installed  $id"; done
   # Extra extensions are information only: a project or an employer can need them.

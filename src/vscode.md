@@ -30,6 +30,7 @@
 | Editor Config                    | Active     | 🟢 Low      | Maintain consistent coding styles                       |
 | Error Lens                       | Active     | 🟢 Low      | Shows ESLint, TypeScript and Python errors on the line  |
 | ESLint                           | Active     | 🟢 Low      | JavaScript and TypeScript linting and code quality tool |
+| GitLess                          | Active     | 🟢 Low      | VS Code `maattdd.gitless`, VSCodium `maaeettdd.gitless` |
 | markdownlint                     | Active     | 🟢 Low      | Linting for Markdown files to ensure style consistency  |
 | Prettier                         | Active     | 🟢 Low      | Code formatter                                          |
 | Pretty TypeScript Errors         | Active     | 🟢 Low      | Readable TypeScript error messages                      |
@@ -43,7 +44,6 @@
 | YAML                             | Active     | 🟡 Medium   | YAML validation, such as Kubernetes and GitHub Actions  |
 | AREPL                            | Standby    | 🟡 Medium   | Real-time Python code evaluation                        |
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
-| GitLess                          | Standby    | 🟢 Low      | VS Code `maattdd.gitless`, VSCodium `maaeettdd.gitless` |
 | Playwright Test for VSCode       | Standby    | 🟡 Medium   | Run and debug tests. For projects with Playwright tests |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
