@@ -1,0 +1,187 @@
+# Claude Code Plugins
+
+> _Current setup: Claude Code on three machines. The flags that turn plugins on or off are in
+> [settings.json](settings-claudecode/settings.json) under `enabledPlugins`. This file gives the reason for each flag._
+
+This list asks for feedback. Each machine reports what it installs and what it uses. The owner then decides what to
+install and what to remove.
+
+---
+
+## Quick Reference
+
+### Status Definitions
+
+- **Active**: On, installed and used.
+- **Review**: On, but no use is seen. This status needs feedback from the other machines.
+- **Unusable**: Off. The owner marked it unusable. Do not install it.
+- **Standby**: Off. Turn it on when a project needs it.
+- **Replaced**: Off. A built-in skill does the same job.
+- **Removed**: No longer installed on the machine that reported.
+- **Candidate**: Not a plugin yet. Proposed for install. Not tested on any machine.
+
+### What this list does not hold
+
+- Plugins that Claude Code ships itself (`cc-plugin-*`, `agents-md`). The user cannot choose them.
+- Plugins that a claude.ai account syncs to a machine. They load as `NAME@synced`. They differ for each organization,
+  so do not add them here, because this repo is public. See "Synced plugins".
+
+---
+
+## Summary Table
+
+Calls are skill calls from `skillUsage` on the VSCodium PC, read on 2026-12-24. A call is not a hook run or an MCP tool
+call. Always-on is the projected token cost that the plugin adds to every session. `claude plugin details NAME` shows it
+and works only for an installed plugin. The three installed plugins add about 2,500 tokens to each session.
+
+| Plugin               | Status    | Always-on | Calls | Notes/Replacement                                                   |
+| -------------------- | --------- | --------- | ----- | ------------------------------------------------------------------- |
+| superpowers          | Active    | ~848 tok  | 56    | 4 of 15 skills never called. You cannot remove one skill alone      |
+| ponytail             | Active    | ~833 tok  | 14    | Smallest-change rules. 3 hooks do the work. Own marketplace         |
+| chrome-devtools-mcp  | Active    | ~806 tok  | 8     | Light use: 6 of 7 skills never called. Fits project scope           |
+| skill-creator        | Removed   | -         | 0     | Removed on 2026-12-24. 0 calls, and a claude.ai skill does the same |
+| frontend-design      | Unusable  | -         | 0     | The owner marked it unusable on 2026-12-24                          |
+| ralph-loop           | Unusable  | -         | 0     | The owner marked it unusable on 2026-12-24                          |
+| code-review          | Replaced  | -         | 0     | Built-in `code-review` skill                                        |
+| code-simplifier      | Replaced  | -         | 0     | Built-in `simplify` skill                                           |
+| security-guidance    | Standby   | -         | 0     | Warns on each edit. Built-in `security-review` runs on ask          |
+| claude-md-management | Standby   | -         | 0     | Edits instruction files. Read "Deploy" in `AGENTS.md` first         |
+| feature-dev          | Standby   | -         | 0     | Overlaps with superpowers brainstorming and plans                   |
+| claude-code-setup    | Standby   | -         | 0     | One-time scan that suggests hooks, skills and MCP servers           |
+| typescript-lsp       | Standby   | -         | 0     | Needs a TypeScript language server on `PATH`                        |
+| jdtls-lsp            | Standby   | -         | 0     | Needs Eclipse JDT.LS on `PATH`. For Java projects only              |
+| notion               | Standby   | -         | 0     | Notion workspace integration (MCP server)                           |
+| code-modernization   | Standby   | -         | 1     | `/modernize` for legacy code                                        |
+| atomic-agents        | Standby   | -         | 0     | Only for projects that use the Atomic Agents framework              |
+| desktop-commander    | Standby   | -         | 5     | MCP server for shell and files. Claude Code has both built in       |
+| caveman              | Removed   | -         | 11    | Not installed on the VSCodium PC now                                |
+| Graphify             | Candidate | -         | -     | See "Candidate: Graphify"                                           |
+
+Marketplaces: all rows use `claude-plugins-official`, except `ponytail` (`DietrichGebert/ponytail` on GitHub).
+`caveman` came from its own marketplace.
+
+---
+
+## Machine Report
+
+Each machine fills in its own column. Write the number of skill calls, or `-` if the plugin is not installed.
+`?` means the machine has not reported.
+
+| Plugin              | VSCodium PC | VS Code PC | VS Code VDI |
+| ------------------- | ----------- | ---------- | ----------- |
+| superpowers         | 56          | ?          | ?           |
+| ponytail            | 14          | ?          | ?           |
+| chrome-devtools-mcp | 8           | ?          | ?           |
+| skill-creator       | -           | ?          | ?           |
+| code-modernization  | -           | ?          | ?           |
+| desktop-commander   | -           | ?          | ?           |
+| caveman             | -           | ?          | ?           |
+
+### Report from a machine
+
+1. Run `git fetch` and read the new commits.
+2. Run `claude plugin list`. Note each plugin that is not in the tables above.
+3. For each installed plugin, run `claude plugin details NAME`. Note the always-on cost.
+4. Run this command. It prints the skill calls for each plugin. `(no plugin)` is the count of your own skills.
+
+   ```bash
+   node -e 'const s=require(require("os").homedir()+"/.claude.json").skillUsage||{},t={};for(const[k,v]of Object.entries(s)){const p=k.includes(":")?k.split(":")[0]:"(no plugin)";t[p]=(t[p]||0)+v.usageCount}console.log(t)'
+   ```
+
+5. Edit your column. Add a row for each plugin that you use and the tables do not show.
+6. Make one commit for the report. Say in the commit message what you installed, used and removed.
+
+`pluginUsage` in `~/.claude.json` counts hook runs, not use. Do not read it for this report.
+
+### Questions for the other machines
+
+- Do you use `skill-creator`? If not, run `claude plugin uninstall skill-creator@claude-plugins-official`.
+- Does your machine show plugins that end in `@synced`? How many tokens do they add? See "Synced plugins".
+- Is there a plugin on your machine that this list does not show, and that you use every week?
+- Does `chrome-devtools-mcp` start on your machine? It needs Chrome, and a VDI may not have it.
+- Does Graphify install on your machine? The VDI needs Python 3.11.5 or newer, and a proxy may block PyPI.
+
+---
+
+## Evaluation of the plugins with no use
+
+Read on 2026-12-24 on the VSCodium PC. The skill list of a session showed no other plugin that covers the same job.
+
+- `skill-creator`: **removed** on 2026-12-24. It had 0 skill calls and 0 uses in `pluginUsage`. The same skill also
+  reaches the machine as `anthropic-skills:skill-creator`, and superpowers has `writing-skills`. Keep it only on a
+  machine that writes skills and has neither. It cost about 114 tokens in each session.
+- `chrome-devtools-mcp`: **keep, but move to project scope** for web projects. It had 8 skill calls and at least
+  3 MCP tool calls, all in a few sessions. It costs about 806 tokens in each session.
+- `superpowers`: **keep**. `diagnosing-superpowers`, `dispatching-parallel-agents`, `receiving-code-review` and
+  `requesting-code-review` had no call. They cost about 280 tokens. `skillOverrides` does not hide a skill of a
+  marketplace plugin, so the whole plugin stays.
+- `ponytail`: **keep**. Its skills have few calls, but its hooks run in each session and subagent.
+
+---
+
+## Synced plugins
+
+A claude.ai account can sync plugins to a machine. They load as `NAME@synced` in each session. On the VSCodium PC,
+26 synced plugins added about 10,300 tokens to each session, and none had a use. The owner turned all 26 off with
+`claude plugin disable` on 2026-12-24. The three plugins above add about 2,500.
+
+- To turn off one, run `claude plugin disable NAME@synced`. This writes `"NAME@synced": false` in the user
+  `settings.json` of that machine only. To turn it on again, run `claude plugin enable NAME@synced`.
+- To turn off all of them on a machine, set `syncClaudeAiPlugins` to `false` in the user `settings.json`. At the next
+  start, Claude Code moves them to `~/.claude/plugins/.trash/`. This needs Claude Code 2.1.273 or later.
+- A plugin that the organization requires cannot be turned off. `claude plugin list` marks it
+  `required by your org`.
+- Do not add `syncClaudeAiPlugins` to the shared `settings.json`. A machine that needs its synced plugins would
+  lose them.
+
+---
+
+## Install or Remove a Plugin
+
+Ask the owner before you enable a plugin. The repo `AGENTS.md` requires this.
+
+```bash
+claude plugin install NAME@MARKETPLACE
+claude plugin uninstall NAME@MARKETPLACE
+claude plugin list
+claude plugin details NAME
+```
+
+If a proxy replaces the TLS certificate and the install fails with `self signed certificate in certificate chain`,
+make the command trust the system certificate store. Do not turn off TLS checks.
+
+```bash
+NODE_OPTIONS=--use-system-ca claude plugin install NAME@MARKETPLACE
+```
+
+After an install, change the flag for that plugin in [settings.json](settings-claudecode/settings.json) and run
+`bash src/check-sync.sh`.
+
+---
+
+## Candidate: Graphify
+
+Graphify is not a Claude Code plugin. It is a Python command-line tool that builds a knowledge graph of a folder and
+installs a `/graphify` skill. Nobody has tested it on these machines yet. The facts below come from its
+[README](https://github.com/Graphify-Labs/graphify) on 2026-12-24.
+
+- The PyPI package is `graphifyy`, with two `y`. Other packages with a similar name are not from the same authors.
+- It needs Python 3.11.5 to 3.14 and `uv` or `pipx`.
+- Code files are parsed on the machine with no model call. Docs, PDFs and images go to a model.
+
+Try it on one small project first:
+
+```bash
+uv tool install graphifyy
+graphify install --project
+```
+
+Then type `/graphify .` in Claude Code. The output is in `graphify-out/`. Read `GRAPH_REPORT.md` first.
+
+Check these before you adopt it:
+
+- `graphify install` writes hooks that run before Read, Glob, Grep and some Bash commands. The hooks add a nudge
+  or a denial. Test them with auto mode and with `rtk read` before you keep them. See `RTK.md`.
+- `graphify hook install` adds git hooks. They rebuild the graph on commit and checkout.
+- Run `graphify uninstall` to remove what it wrote.
+- Behind a proxy that replaces the TLS certificate, run `UV_SYSTEM_CERTS=1 uv tool install graphifyy`.

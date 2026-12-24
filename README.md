@@ -20,6 +20,7 @@ A curated collection of essential development tools, extensions, and configurati
 - [📌 Git Configuration](src/gitconfig.md) - Git configuration settings and files
 - [💻 Installed Windows Programs](src/windows.md) - List of installed Windows programs with links
 - [🧠 Claude Code Settings](src/settings-claudecode/README.md) - Shared Claude Code files and how machines keep them in sync
+- [🧩 Claude Code Plugins](src/claudecode-plugins.md) - Which plugins to install or remove, with a report for each machine
 
 ---
 
