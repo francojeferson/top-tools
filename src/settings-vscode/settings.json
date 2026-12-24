@@ -214,6 +214,7 @@
 
   // Telemetry and AI settings
   "telemetry.telemetryLevel": "off",
+  "sonarlint.disableTelemetry": true, // SonarQube for IDE has its own switch
   "chat.agentsControl.enabled": "hidden",
   "diffEditor.ignoreTrimWhitespace": true,
   "chat.titleBar.openInAgentsWindow.enabled": false,

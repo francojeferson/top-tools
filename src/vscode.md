@@ -119,7 +119,8 @@ Change of 2026-12-24 (second): Error Lens, Pretty TypeScript Errors, SonarQube f
    ```
 
 2. On VSCodium, all four extensions are on Open VSX. Checked with the Open VSX API on 2026-12-24. All four install with `codium --install-extension`. If one is not found later, skip it and note that in the table.
-3. To find other drift, compare `code --list-extensions` with the Active rows of the table.
+3. In your user `settings.json`, add `"sonarlint.disableTelemetry": true`. SonarQube for IDE sends usage data by default.
+4. To find other drift, compare `code --list-extensions` with the Active rows of the table.
 
 Change of 2026-12-24 (third): Dart, Flutter and Markdown Preview Mermaid Support are new Standby extensions. Ruff now uses the configuration of each project first.
 
