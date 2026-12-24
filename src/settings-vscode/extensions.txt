@@ -1,0 +1,24 @@
+# Extensions that every machine has. One Marketplace ID per line. src/check-sync.sh reads this file.
+# The reasons are in ../vscode.md. When you add or remove an Active row there, change this file too.
+anthropic.claude-code
+charliermarsh.ruff
+davidanson.vscode-markdownlint
+dbaeumer.vscode-eslint
+editorconfig.editorconfig
+esbenp.prettier-vscode
+jock.svg
+kevinrose.vsc-python-indent
+maattdd.gitless # check-sync.sh expects maaeettdd.gitless on VSCodium
+ms-python.debugpy
+ms-python.python
+ms-python.vscode-pylance # not on VSCodium
+ms-python.vscode-python-envs
+njpwerner.autodocstring
+redhat.vscode-yaml
+saoudrizwan.claude-dev
+sonarsource.sonarlint-vscode
+usernamehw.errorlens
+vitest.explorer
+yoavbls.pretty-ts-errors
+# Only on a machine with a project that has Playwright tests:
+# ms-playwright.playwright

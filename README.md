@@ -23,6 +23,19 @@ A curated collection of essential development tools, extensions, and configurati
 
 ---
 
+## 🔁 Keep Machines in Sync
+
+In Git Bash, from the repo root:
+
+```bash
+bash src/check-sync.sh
+```
+
+The script reads only. It lists the shared files, settings and VS Code or VSCodium extensions that differ on the
+machine.
+
+---
+
 ## 🚀 Quick Start
 
 ### VSCode Setup
