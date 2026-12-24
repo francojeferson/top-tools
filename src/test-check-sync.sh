@@ -57,4 +57,10 @@ bad=$(tr -d '\r' <settings-vscode/extensions.txt | sed 's/#.*//' | grep -vE '^[[
 if [ -z "$bad" ]; then echo "ok    every line of extensions.txt is an ID with an optional editor"
 else echo "FAIL  extensions.txt has a line that check-sync.sh cannot read: $bad"; failed=1; fi
 
+# The stale key list has the same fault: a pair without its colon matches no key, and the script reports nothing.
+pairs=$(grep -m1 -oE 'for pair in [^;]+' check-sync.sh | sed 's/^for pair in //')
+badpairs=$(printf '%s\n' $pairs | grep -vE '^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\.:[A-Za-z0-9-]+\.[A-Za-z0-9_.-]+$')
+if [ -n "$pairs" ] && [ -z "$badpairs" ]; then echo "ok    every stale key pair is a key prefix, a colon and an extension ID"
+else echo "FAIL  the stale key list of check-sync.sh is missing or has a pair that is not prefix:id: ${badpairs:-no list found}"; failed=1; fi
+
 exit "$failed"
