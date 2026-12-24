@@ -69,16 +69,16 @@ Each machine fills in its own column. Write the number of skill calls, or `-` if
 
 | Plugin              | VSCodium PC | VS Code PC | VS Code VDI |
 | ------------------- | ----------- | ---------- | ----------- |
-| superpowers         | 56          | 22         | ?           |
-| ponytail            | 14          | 5          | ?           |
-| chrome-devtools-mcp | 8           | 4          | ?           |
-| skill-creator       | -           | -          | ?           |
-| code-modernization  | -           | -          | ?           |
-| desktop-commander   | -           | -          | ?           |
-| caveman             | -           | -          | ?           |
-| frontend-design     | -           | -          | ?           |
-| ralph-loop          | -           | -          | ?           |
-| typescript-lsp      | -           | 0          | ?           |
+| superpowers         | 56          | 22         | 171         |
+| ponytail            | 14          | 5          | 53          |
+| chrome-devtools-mcp | 8           | 4          | 0           |
+| skill-creator       | -           | -          | 2           |
+| code-modernization  | -           | -          | -           |
+| desktop-commander   | -           | -          | -           |
+| caveman             | -           | -          | -           |
+| frontend-design     | -           | -          | 0           |
+| ralph-loop          | -           | -          | 0           |
+| typescript-lsp      | -           | 0          | -           |
 
 ### Notes from the VS Code PC
 
@@ -94,6 +94,25 @@ tokens to each session. `typescript-lsp` adds none.
 - Synced plugins: 26 added about 10,400 tokens to each session, with no skill call. The owner turned all 26 off.
 - No other plugin is installed.
 - Graphify: Python 3.14.11 and `uv` are present. It is not installed.
+
+### Notes from the VS Code VDI
+
+Read on 2026-12-24 with Claude Code 2.1.357. Six plugins are installed. They add about 1,800 tokens to each session
+(`superpowers` 559, `ponytail` 580, `chrome-devtools-mcp` 487, `skill-creator` 74, `frontend-design` 54,
+`ralph-loop` 51). No `@synced` plugin is installed, so the synced plugins add nothing here.
+
+- Removed: nothing. The removal of `frontend-design`, `ralph-loop` and `skill-creator` needs the owner.
+- `frontend-design` and `ralph-loop`: 0 skill calls. This machine agrees that both are unusable.
+- `skill-creator`: 2 calls, the last on 2026-12-02. No `anthropic-skills:skill-creator` skill shows in the session list
+  here, so a removal leaves only `writing-skills` from superpowers. The owner decides.
+- `chrome-devtools-mcp`: 0 skill calls, and the MCP tool calls were not counted. The server starts (`claude mcp list`
+  shows it as connected) and Chrome is installed. This is the answer to the VDI question below.
+- A `playwright` MCP server also runs here, outside any plugin. It does the same job as `chrome-devtools-mcp`.
+- `typescript-lsp`: not installed. No repo here holds a `.ts` file, so this machine leaves it out.
+- `code-review`: the plugin is not installed. It had 2 calls, the last on 2026-08-05. This agrees with Replaced.
+- `caveman`: the plugin is not installed, but the npm package `@caveman-ai/cli` is global on this machine.
+- Graphify: Python 3.13.17 and `uv` 0.14.0 are present. It is not installed. The PyPI access was not tested.
+- No other plugin is installed.
 
 ### Report from a machine
 
