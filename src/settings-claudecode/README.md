@@ -6,6 +6,7 @@ This folder holds the shared copy of the Claude Code user files. The rules for c
 | --- | --- |
 | `settings.json` | `~/.claude/settings.json` |
 | `AGENTS.md`, `RTK.md`, `CLAUDE.md` | `~/.claude/` |
+| `skills/` | `~/.claude/skills/` |
 | `claude-manager/` | `~/.claude/.claude-manager/` |
 
 ## What can beat this folder on one machine
