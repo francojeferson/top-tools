@@ -43,6 +43,9 @@ trace on the other machines:
 - To remove an extension, take it out of `src/settings-vscode/extensions.txt` and add its ID to the uninstall list in
   `src/vscode.md`.
 
+When every machine reports in sync, you can delete the default entry or the `stale key` pair. Nothing changes on a
+machine that is already in sync.
+
 ---
 
 ## 🚀 Quick Start
