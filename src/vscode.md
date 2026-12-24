@@ -78,7 +78,7 @@ This is the current procedure. Git history holds the earlier change notes. On VS
 4. Remove the extensions that this setup no longer uses. An error for an absent extension is safe to ignore.
 
    ```bash
-   for id in ms-python.black-formatter ms-python.isort saoudrizwan.claude-dev bierner.markdown-mermaid \
+   for id in ms-python.black-formatter ms-python.isort saoudrizwan.claude-dev \
      Dart-Code.flutter Dart-Code.dart-code ms-python.vscode-python-envs ms-python.vscode-pylance; do
      code --uninstall-extension "$id"
    done
@@ -89,6 +89,7 @@ This is the current procedure. Git history holds the earlier change notes. On VS
 
 Notes:
 
+- Remove `bierner.markdown-mermaid` only when `code --version` prints 1.143 or later. The Markdown preview then shows Mermaid without it (seen in VSCodium 1.143 and VS Code 1.151). An older editor may not have the built-in preview.
 - The Python extension installs Pylance and Python Environments with it. After a new install, repeat step 4 for them.
 - Keep any of these extensions if a project on the machine needs it. The script then lists it as `not in the list`, for information only. If you keep Pylance, keep its `python.analysis.*` keys.
 - Each ID in [extensions.txt](settings-vscode/extensions.txt) was in the store of its editor on 2026-12-24.
