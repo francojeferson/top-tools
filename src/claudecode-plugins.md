@@ -48,7 +48,7 @@ and works only for an installed plugin. The three installed plugins add about 2,
 | claude-md-management | Standby   | -         | 0     | Edits instruction files. Read "Deploy" in `AGENTS.md` first         |
 | feature-dev          | Standby   | -         | 0     | Overlaps with superpowers brainstorming and plans                   |
 | claude-code-setup    | Standby   | -         | 0     | One-time scan that suggests hooks, skills and MCP servers           |
-| typescript-lsp       | Candidate | -         | 0     | See "Candidate: typescript-lsp"                                     |
+| typescript-lsp       | Review    | ~0 tok    | 0     | Needs a language server. See "typescript-lsp"                       |
 | jdtls-lsp            | Standby   | -         | 0     | Needs Eclipse JDT.LS on `PATH`. For Java projects only              |
 | notion               | Standby   | -         | 0     | Notion workspace integration (MCP server)                           |
 | code-modernization   | Standby   | -         | 1     | `/modernize` for legacy code                                        |
@@ -177,18 +177,21 @@ After an install, change the flag for that plugin in [settings.json](settings-cl
 
 ---
 
-## Candidate: typescript-lsp
+## typescript-lsp
 
-The VS Code PC proposes it. Three repos with commits in the last 90 days hold TypeScript code. The plugin connects
-Claude Code to a language server, for type errors and code navigation. It holds no skill, hook or MCP server. Its
-memory use is not measured.
+The owner agreed to it on 2026-12-24, after the VS Code PC proposed it. Three repos with commits in the last 90 days
+hold TypeScript code. The plugin connects Claude Code to a language server, for type errors and code navigation. It
+holds no skill, hook or MCP server. Its memory use is not measured. On the VS Code PC (Windows), a test session got a
+hover result and a type error from the server.
 
-If the owner agrees, do these steps on a machine that edits TypeScript:
+Do these steps on a machine that edits TypeScript:
 
 1. Run `npm install -g typescript-language-server@6 typescript@6`. Keep the `@6` on `typescript`: version 7 has no
    `tsserver.js`, and the server needs that file.
 2. Run `claude plugin install typescript-lsp@claude-plugins-official`.
 3. In each project, install the packages. Without them, the server reports false import errors.
+
+A machine that does not edit TypeScript can leave it out. Say so in its report.
 
 Other marketplace plugins that the VS Code PC examined and does not propose:
 
