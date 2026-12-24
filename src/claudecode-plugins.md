@@ -48,7 +48,7 @@ and works only for an installed plugin. The three installed plugins add about 2,
 | claude-md-management | Standby   | -         | 0     | Edits instruction files. Read "Deploy" in `AGENTS.md` first         |
 | feature-dev          | Standby   | -         | 0     | Overlaps with superpowers brainstorming and plans                   |
 | claude-code-setup    | Standby   | -         | 0     | One-time scan that suggests hooks, skills and MCP servers           |
-| typescript-lsp       | Standby   | ~0 tok    | 0     | Installed on the VS Code PC only. See "typescript-lsp"              |
+| typescript-lsp       | Standby   | ~0 tok    | 0     | No machine has it. See "typescript-lsp"                             |
 | jdtls-lsp            | Standby   | -         | 0     | Needs Eclipse JDT.LS on `PATH`. For Java projects only              |
 | notion               | Standby   | -         | 0     | Notion workspace integration (MCP server)                           |
 | code-modernization   | Standby   | -         | 1     | `/modernize` for legacy code                                        |
@@ -78,16 +78,16 @@ Each machine fills in its own column. Write the number of skill calls, or `-` if
 | caveman             | -           | -          | -           |
 | frontend-design     | -           | -          | -           |
 | ralph-loop          | -           | -          | -           |
-| typescript-lsp      | -           | 0          | -           |
+| typescript-lsp      | -           | -          | -           |
 
 ### Notes from the VS Code PC
 
 Read on 2026-12-24 with Claude Code 2.1.299. `superpowers`, `ponytail` and `chrome-devtools-mcp` add about 2,500
-tokens to each session. `typescript-lsp` adds none.
+tokens to each session.
 
 - Removed: `skill-creator` (0 calls), `frontend-design` (1 call, on 2026-11-26) and `ralph-loop` (0 skill calls). This
   machine agrees with the VSCodium PC.
-- Installed: `typescript-lsp`.
+- `typescript-lsp`: installed and then removed on 2026-12-24, with its language server.
 - `chrome-devtools-mcp`: **disagree** with the move to project scope on this machine. `pluginUsage` shows 1,363, and
   the plugin has no hook. These are probably MCP tool calls, but this was not checked.
 - `chrome-devtools-mcp` starts here. `claude plugin list` says that some packages were not installed, but the tools load.
@@ -202,24 +202,19 @@ After an install, change the flag for that plugin in [settings.json](settings-cl
 
 ## typescript-lsp
 
-The owner agreed to it on 2026-12-24, after the VS Code PC proposed it. Three repos with commits in the last 90 days
-hold TypeScript code. The plugin connects Claude Code to a language server, for type errors and code navigation. It
-holds no skill, hook or MCP server. Its memory use is not measured. On the VS Code PC (Windows), a test session got a
-hover result and a type error from the server.
+No machine has it. The VS Code PC proposed and installed it on 2026-12-24. The owner removed it the same day, so that
+this machine matches the other two. The plugin connects Claude Code to a language server, for type errors and code
+navigation. It holds no skill, hook or MCP server. Its memory use is not measured. Before the removal, a test session on
+the VS Code PC (Windows) got a hover result and a type error from the server.
 
-The shared flag is `false`. A `true` flag makes `check-sync.sh` report drift on each machine that leaves the plugin
-out. The VSCodium PC and the VDI are such machines. A machine that installs the plugin has the flag `true` in its live
-settings, and `check-sync.sh` reports that one line as `typescript-lsp = true, shared false`. This is expected. A
-per-machine overlay would remove it (see "Open" in `src/settings-claudecode/README.md`).
+The shared flag is `false`. A `true` flag makes `check-sync.sh` report each machine that leaves the plugin out.
 
-Do these steps on a machine that edits TypeScript:
+To install it again, ask the owner. Then do these steps on a machine that edits TypeScript:
 
 1. Run `npm install -g typescript-language-server@6 typescript@6`. Keep the `@6` on `typescript`: version 7 has no
    `tsserver.js`, and the server needs that file.
 2. Run `claude plugin install typescript-lsp@claude-plugins-official`.
 3. In each project, install the packages. Without them, the server reports false import errors.
-
-A machine that does not edit TypeScript can leave it out. Say so in its report.
 
 Other marketplace plugins that the VS Code PC examined and does not propose:
 
