@@ -38,7 +38,7 @@ and works only for an installed plugin. The three installed plugins add about 2,
 | -------------------- | --------- | --------- | ----- | ------------------------------------------------------------------- |
 | superpowers          | Active    | ~848 tok  | 56    | 4 of 15 skills never called. You cannot remove one skill alone      |
 | ponytail             | Active    | ~833 tok  | 14    | Smallest-change rules. 3 hooks do the work. Own marketplace         |
-| chrome-devtools-mcp  | Active    | ~806 tok  | 8     | Light use: 6 of 7 skills never called. Fits project scope           |
+| chrome-devtools-mcp  | Active    | ~806 tok  | 8     | 6 of 7 skills never called. Its MCP tool calls are not in Calls     |
 | skill-creator        | Removed   | -         | 0     | Removed on 2026-12-24. 0 calls, and a claude.ai skill does the same |
 | frontend-design      | Unusable  | -         | 0     | The owner marked it unusable on 2026-12-24                          |
 | ralph-loop           | Unusable  | -         | 0     | The owner marked it unusable on 2026-12-24                          |
@@ -48,7 +48,7 @@ and works only for an installed plugin. The three installed plugins add about 2,
 | claude-md-management | Standby   | -         | 0     | Edits instruction files. Read "Deploy" in `AGENTS.md` first         |
 | feature-dev          | Standby   | -         | 0     | Overlaps with superpowers brainstorming and plans                   |
 | claude-code-setup    | Standby   | -         | 0     | One-time scan that suggests hooks, skills and MCP servers           |
-| typescript-lsp       | Review    | ~0 tok    | 0     | Needs a language server. See "typescript-lsp"                       |
+| typescript-lsp       | Standby   | ~0 tok    | 0     | Installed on the VS Code PC only. See "typescript-lsp"              |
 | jdtls-lsp            | Standby   | -         | 0     | Needs Eclipse JDT.LS on `PATH`. For Java projects only              |
 | notion               | Standby   | -         | 0     | Notion workspace integration (MCP server)                           |
 | code-modernization   | Standby   | -         | 1     | `/modernize` for legacy code                                        |
@@ -129,7 +129,8 @@ plugins add nothing here.
 5. Edit your column. Add a row for each plugin that you use and the tables do not show.
 6. Make one commit for the report. Say in the commit message what you installed, used and removed.
 
-`pluginUsage` in `~/.claude.json` counts hook runs, not use. Do not read it for this report.
+`pluginUsage` in `~/.claude.json` counts hook runs. For a plugin that has no hook, such as `chrome-devtools-mcp`, it
+seems to count MCP tool calls (not verified). It is not a skill count, so keep it out of the Calls column.
 
 ### Questions for the other machines
 
@@ -145,11 +146,13 @@ plugins add nothing here.
 
 Read on 2026-12-24 on the VSCodium PC. The skill list of a session showed no other plugin that covers the same job.
 
-- `skill-creator`: **removed** on 2026-12-24. It had 0 skill calls and 0 uses in `pluginUsage`. The same skill also
-  reaches the machine as `anthropic-skills:skill-creator`, and superpowers has `writing-skills`. Keep it only on a
-  machine that writes skills and has neither. It cost about 114 tokens in each session.
-- `chrome-devtools-mcp`: **keep, but move to project scope** for web projects. It had 8 skill calls and at least
-  3 MCP tool calls, all in a few sessions. It costs about 806 tokens in each session.
+- `skill-creator`: **removed** on 2026-12-24. It had 0 skill calls and 0 uses in `pluginUsage`. On the VSCodium PC the
+  same skill also reaches the machine as `anthropic-skills:skill-creator`. The VS Code VDI has no such skill. Superpowers
+  has `writing-skills` on every machine. Keep it only on a machine that writes skills and has neither. It cost about
+  114 tokens in each session.
+- `chrome-devtools-mcp`: **keep at user scope**. The first reading, "light use, move to project scope", was wrong.
+  It counted skill calls and 3 MCP tool calls in the 3 transcripts that exist (only one day of history). `pluginUsage`
+  shows 51 here and 1,363 on the VS Code PC, and the plugin has no hook. It costs about 806 tokens in each session.
 - `superpowers`: **keep**. `diagnosing-superpowers`, `dispatching-parallel-agents`, `receiving-code-review` and
   `requesting-code-review` had no call. They cost about 280 tokens. `skillOverrides` does not hide a skill of a
   marketplace plugin, so the whole plugin stays.
@@ -203,6 +206,11 @@ The owner agreed to it on 2026-12-24, after the VS Code PC proposed it. Three re
 hold TypeScript code. The plugin connects Claude Code to a language server, for type errors and code navigation. It
 holds no skill, hook or MCP server. Its memory use is not measured. On the VS Code PC (Windows), a test session got a
 hover result and a type error from the server.
+
+The shared flag is `false`. A `true` flag makes `check-sync.sh` report drift on each machine that leaves the plugin
+out. The VSCodium PC and the VDI are such machines. A machine that installs the plugin has the flag `true` in its live
+settings, and `check-sync.sh` reports that one line as `typescript-lsp = true, shared false`. This is expected. A
+per-machine overlay would remove it (see "Open" in `src/settings-claudecode/README.md`).
 
 Do these steps on a machine that edits TypeScript:
 
