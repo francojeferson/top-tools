@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Tests check-sync.sh on a temporary machine that matches the repo, then breaks it one way at a time.
+# Reads the repo and writes only to a temporary folder. Usage: bash src/test-check-sync.sh    Exit code: 0 all pass, 1 a test failed.
+# shortcut: CI does not run this; run it by hand after you change check-sync.sh.
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 2
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+failed=0
+
+fresh() { # a machine with the repo's files, user settings, and stand-in code and codium commands
+  rm -rf "$T/home" "$T/appdata" "$T/bin"
+  mkdir -p "$T/home/.config/git" "$T/home/.claude/skills/verify-at-destination" "$T/appdata/Code/User" "$T/appdata/VSCodium/User" "$T/bin"
+  for f in .bashrc .bash_profile .gitconfig .inputrc; do tr -d '\r' <"gitconfig/$f" >"$T/home/$f"; done
+  tr -d '\r' <gitconfig/git-prompt.sh >"$T/home/.config/git/git-prompt.sh"
+  for f in AGENTS.md CLAUDE.md RTK.md settings.json skills/verify-at-destination/SKILL.md; do tr -d '\r' <"settings-claudecode/$f" >"$T/home/.claude/$f"; done
+  for e in Code VSCodium; do cp settings-vscode/settings.json "$T/appdata/$e/User/settings.json"; done
+  for cli in code codium; do
+    tr -d '\r' <settings-vscode/extensions.txt | sed 's/#.*//' | awk -v cli="$cli" 'NF && ($2 == "" || $2 == cli) {print $1}' >"$T/bin/$cli.txt"
+    printf '#!/usr/bin/env bash\n[ "$1" = --list-extensions ] && cat "$(dirname "$0")/%s.txt"\n' "$cli" >"$T/bin/$cli"
+    chmod +x "$T/bin/$cli"
+  done
+}
+
+t() { # name expected-exit must-match must-not-match (a pattern of "" is skipped)
+  local out status
+  out=$(HOME="$T/home" APPDATA="$T/appdata" PATH="$T/bin:$PATH" bash check-sync.sh); status=$?
+  if [ "$status" = "$2" ] && { [ -z "$3" ] || grep -q -- "$3" <<<"$out"; } && { [ -z "$4" ] || ! grep -q -- "$4" <<<"$out"; }; then
+    echo "ok    $1"
+  else
+    echo "FAIL  $1 (exit $status, expected $2)"; sed 's/^/        /' <<<"$out"; failed=1
+  fi
+}
+
+U="$T/appdata/Code/User/settings.json"
+
+fresh;                                                          t "a matching machine is in sync" 0 "in sync"
+fresh; echo "# edit" >>"$T/home/.inputrc";                      t "a changed LF file is reported without the CR label" 1 "DIFFERS.*inputrc" "CR bytes"
+fresh; sed -i 's/$/\r/' "$T/home/.bashrc";                      t "a CRLF copy is reported with the CR label" 1 "DIFFERS.*bashrc.*CR bytes"
+fresh; rm "$T/home/.bash_profile";                              t "a missing file is reported" 1 "MISSING.*bash_profile"
+fresh; sed -i 's/"ruff.lineLength": 120/"ruff.lineLength": 79/' "$U"; t "a changed setting is reported" 1 "ruff.lineLength = 79"
+fresh; sed -i '/"window.commandCenter"/d' "$U";                t "a missing setting is reported" 1 "window.commandCenter"
+fresh; sed -i '1a\  "zzz.extra": 1,' "$U";                       t "an extra setting is not reported" 0 "in sync"
+fresh; sed -i 's/"editor.rulers": \[80, 120\]/"editor.rulers": [120]/' "$U"; t "a missing list item is reported" 1 "lacks 80"
+fresh; sed -i '1a\  "python.analysis.typeCheckingMode": "basic",' "$U"; t "a key of a missing extension is stale" 1 "stale key python.analysis"
+fresh; sed -i '1a\  "python.analysis.typeCheckingMode": "basic",' "$U"; echo ms-python.vscode-pylance >>"$T/bin/code.txt"
+                                                                t "the same key is fine with its extension" 0 "in sync"
+fresh; sed -i '/^ms-python.python$/d' "$T/bin/code.txt";        t "a missing extension is reported" 1 "code: not installed  ms-python.python"
+fresh; sed -i 's/^maaeettdd.gitless$/maattdd.gitless/' "$T/bin/codium.txt"; t "the VS Code ID on VSCodium is reported" 1 "codium: not installed  maaeettdd.gitless"
+
+exit "$failed"
