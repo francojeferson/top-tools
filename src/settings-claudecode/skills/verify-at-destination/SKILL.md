@@ -65,6 +65,8 @@ Fresh start: new session, clean snapshot, new process. Same marker. The destinat
 - **HTTP routes:** request a listed and an unlisted path on the running server and compare the bodies, not only the status.
 - **Build or CI:** run the exact CI command in a snapshot, read the test XML for counts, check that the artifact exists.
 - **Servers:** start, probe over HTTP, kill the tree, confirm the port is closed. On Windows: `taskkill /PID <pid> /T /F`.
+- **Jira or Confluence text you wrote:** the destination is the rendered page. Read it back with `expand=renderedFields` and look at the HTML. The create response echoes your own markup and looks fine while the page shows literal `{{ }}` or `&#33;`. Also read back links (direction), attachments (count) and custom fields.
+- **Tool path allowlists:** a tool that uploads or reads files may only see one directory (the Atlassian MCP: the repo). Stage the file inside it, then delete the staging folder and confirm `git status` is clean.
 
 ## Report
 

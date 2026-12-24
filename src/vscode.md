@@ -1,6 +1,6 @@
 # VSCode Extensions
 
-> _Current setup: Windows 11, Git, Node.js, Python, Go, VSCodium, telemetry off_
+> _Current setup: Windows 11, Git, Node.js, Python, Go, VS Code on two machines and VSCodium on one, telemetry off_
 
 ---
 
@@ -29,16 +29,20 @@
 | Claude Code                      | Active     | 🟡 Medium   | AI code assistant                                       |
 | Cline                            | Active     | 🟡 Medium   | AI code assistant                                       |
 | Editor Config                    | Active     | 🟢 Low      | Maintain consistent coding styles                       |
+| Error Lens                       | Active     | 🟢 Low      | Shows ESLint, TypeScript and Python errors on the line  |
 | ESLint                           | Active     | 🟢 Low      | JavaScript and TypeScript linting and code quality tool |
 | GitLess                          | Active     | 🟢 Low      | Git blame and history. Open VSX ID: `maaeettdd.gitless` |
 | markdownlint                     | Active     | 🟢 Low      | Linting for Markdown files to ensure style consistency  |
+| Playwright Test for VSCode       | Active     | 🟡 Medium   | Run and debug Playwright tests                          |
 | Prettier                         | Active     | 🟢 Low      | Code formatter                                          |
+| Pretty TypeScript Errors         | Active     | 🟢 Low      | Readable TypeScript error messages                      |
 | Pylance                          | Active     | 🔴 High     | Python language server. Not available on VSCodium       |
 | Python                           | Active     | 🟡 Medium   | Python development environment                          |
 | Python Debugger                  | Active     | 🟡 Medium   | Python debugging support                                |
 | Python Environments              | Active     | 🟡 Medium   | Managing Python environments                            |
 | Python Indent                    | Active     | 🟢 Low      | Python indentation                                      |
 | Ruff                             | Active     | 🟢 Low      | Python linting, formatting and import sorting           |
+| SonarQube for IDE                | Active     | 🟡 Medium   | Static analysis for JS, TS, Java, Python and secrets    |
 | SVG                              | Active     | 🟢 Low      | SVG editing and visualization                           |
 | Vitest                           | Active     | 🟡 Medium   | Run and debug Vitest tests                              |
 | YAML                             | Active     | 🟡 Medium   | YAML validation, such as Kubernetes and GitHub Actions  |
@@ -99,6 +103,26 @@ On VSCodium, type `codium` in place of `code`.
    "ruff.lineLength": 120,
    "yaml.schemas": { "kubernetes": "k8s/**/*.yaml" },
    ```
+
+Change of 2026-12-24 (second): Error Lens, Pretty TypeScript Errors, SonarQube for IDE and Playwright Test for VSCode are new.
+
+1. Install the new extensions. Install Playwright Test only on a machine that has a project with Playwright tests.
+
+   ```bash
+   code --install-extension usernamehw.errorlens
+   code --install-extension yoavbls.pretty-ts-errors
+   code --install-extension SonarSource.sonarlint-vscode
+   code --install-extension ms-playwright.playwright
+   ```
+
+2. On VSCodium, the Open VSX listing of these four extensions was not checked. If `codium --install-extension` says an extension is not found, skip it and note that in the table.
+3. To find other drift, compare `code --list-extensions` with the Active rows of the table.
+
+If `code --install-extension` fails with `self signed certificate in certificate chain`, a proxy replaces the TLS certificate. Make the command trust the system certificate store. Do not turn off TLS checks.
+
+```bash
+NODE_OPTIONS=--use-system-ca code --install-extension charliermarsh.ruff
+```
 
 Automatic extension updates are off, so update extensions by hand.
 
