@@ -59,7 +59,6 @@ for editor in code:Code codium:VSCodium; do
   else subset settings-vscode/settings.json "$live" "$cli settings" || drift=1
   fi
   want=$(sed 's/#.*//' settings-vscode/extensions.txt | tr -d ' \r' | tr '[:upper:]' '[:lower:]' | grep .)
-  [ "$cli" = codium ] && want=$(printf '%s\n' "$want" | grep -vx ms-python.vscode-pylance | sed 's/^maattdd\.gitless$/maaeettdd.gitless/')
   have=$("$cli" --list-extensions | tr -d '\r' | tr '[:upper:]' '[:lower:]')
   for id in $(comm -23 <(printf '%s\n' "$want" | sort) <(printf '%s\n' "$have" | sort)); do report "$cli: not installed  $id"; done
   # Extra extensions are information only: a project or an employer can need them.

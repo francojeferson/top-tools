@@ -69,10 +69,6 @@
   "ruff.lineLength": 120,
   "yaml.schemas": { "kubernetes": "k8s/**/*.yaml" },
   "debugpy.debugJustMyCode": false,
-  // python.analysis.* is read by Pylance, which only exists on VS Code (VSCodium ignores these)
-  "python.analysis.typeCheckingMode": "basic",
-  "python.analysis.diagnosticMode": "workspace",
-  "python.analysis.autoImportCompletions": true,
 
   // Explorer settings
   "explorer.compactFolders": false,

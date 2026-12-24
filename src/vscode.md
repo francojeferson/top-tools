@@ -30,14 +30,11 @@
 | Editor Config                    | Active     | 🟢 Low      | Maintain consistent coding styles                       |
 | Error Lens                       | Active     | 🟢 Low      | Shows ESLint, TypeScript and Python errors on the line  |
 | ESLint                           | Active     | 🟢 Low      | JavaScript and TypeScript linting and code quality tool |
-| GitLess                          | Active     | 🟢 Low      | Git blame and history. Open VSX ID: `maaeettdd.gitless` |
 | markdownlint                     | Active     | 🟢 Low      | Linting for Markdown files to ensure style consistency  |
 | Prettier                         | Active     | 🟢 Low      | Code formatter                                          |
 | Pretty TypeScript Errors         | Active     | 🟢 Low      | Readable TypeScript error messages                      |
-| Pylance                          | Active     | 🔴 High     | Python language server. Not available on VSCodium       |
 | Python                           | Active     | 🟡 Medium   | Python development environment                          |
 | Python Debugger                  | Active     | 🟡 Medium   | Python debugging support                                |
-| Python Environments              | Active     | 🟡 Medium   | Managing Python environments                            |
 | Python Indent                    | Active     | 🟢 Low      | Python indentation                                      |
 | Ruff                             | Active     | 🟢 Low      | Python linting, formatting and import sorting           |
 | SonarQube for IDE                | Active     | 🟡 Medium   | Static analysis for JS, TS, Java, Python and secrets    |
@@ -45,9 +42,8 @@
 | Vitest                           | Active     | 🟡 Medium   | Run and debug Vitest tests                              |
 | YAML                             | Active     | 🟡 Medium   | YAML validation, such as Kubernetes and GitHub Actions  |
 | AREPL                            | Standby    | 🟡 Medium   | Real-time Python code evaluation                        |
-| Dart                             | Standby    | 🟡 Medium   | Dart language support. For Flutter projects             |
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
-| Flutter                          | Standby    | 🟡 Medium   | Run, debug and hot reload. For Flutter projects         |
+| GitLess                          | Standby    | 🟢 Low      | VS Code `maattdd.gitless`, VSCodium `maaeettdd.gitless` |
 | Playwright Test for VSCode       | Standby    | 🟡 Medium   | Run and debug tests. For projects with Playwright tests |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
@@ -60,12 +56,14 @@
 | Color Highlight                  | Replaced   | 🟢 Low      | Native settings                                         |
 | Continue                         | Replaced   | 🔴 High     | Claude Code                                             |
 | isort                            | Replaced   | 🟢 Low      | Ruff                                                    |
-| Markdown Preview Mermaid Support | Replaced   | 🟢 Low      | Built-in Mermaid preview (seen in VS Code 1.151)        |
+| Markdown Preview Mermaid Support | Replaced   | 🟢 Low      | Built-in preview (VS Code 1.151, VSCodium 1.143)        |
 | Material Icon Theme              | Replaced   | 🟢 Low      | Native settings                                         |
+| Python Environments              | Replaced   | 🟡 Medium   | Python. It finds environments itself by default         |
 | GitHub Copilot                   | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 | IntelliCode                      | Deprecated | 🔴 High     | Not available on VSCodium                               |
 | Minify                           | Deprecated | 🟡 Medium   | Not available on VSCodium                               |
-| Python Environment Manager       | Deprecated | 🟡 Medium   | Replaced by Python Environments                         |
+| Pylance                          | Deprecated | 🔴 High     | Not available on VSCodium                               |
+| Python Environment Manager       | Deprecated | 🟡 Medium   | Replaced by Python                                      |
 | Smart Column Indenter            | Deprecated | 🟢 Low      | Not available on VSCodium                               |
 
 ---
@@ -122,22 +120,26 @@ Change of 2026-12-24 (second): Error Lens, Pretty TypeScript Errors, SonarQube f
 3. In your user `settings.json`, add `"sonarlint.disableTelemetry": true`. SonarQube for IDE sends usage data by default.
 4. To find other drift, run `bash src/check-sync.sh` from the repo root. It compares this machine with [extensions.txt](settings-vscode/extensions.txt) and the shared files.
 
-Change of 2026-12-24 (third): Dart and Flutter are new Standby extensions. Ruff now uses the configuration of each project first.
+Change of 2026-12-24 (third): Ruff now uses the configuration of each project first.
 
-1. Install a Standby extension only on a machine that has a project that needs it.
-
-   ```bash
-   code --install-extension Dart-Code.dart-code
-   code --install-extension Dart-Code.flutter
-   ```
-
-2. In your user `settings.json`, add this key before `ruff.lineLength`. The default is `editorFirst`. With that default, `ruff.lineLength` overrides the `line-length` of every project. The editor then formats at 120 columns, but `ruff check` in the project uses its own value.
+1. In your user `settings.json`, add this key before `ruff.lineLength`. The default is `editorFirst`. With that default, `ruff.lineLength` overrides the `line-length` of every project. The editor then formats at 120 columns, but `ruff check` in the project uses its own value.
 
    ```jsonc
    "ruff.configurationPreference": "filesystemFirst",
    ```
 
-3. The table does not list these extensions. They are installed on the VSCodium machine only: `codertesla.wtf-commit`, `dsznajder.es7-react-js-snippets`, `openai.chatgpt` with `openai.codex-audio`, and `qwtel.sqlite-viewer`. If you also use one on a VS Code machine, add a row for it.
+Change of 2026-12-24 (fourth): the shared list holds only extensions that have the same ID on the Microsoft Marketplace and on Open VSX. Pylance and GitLess leave it. Python Environments, Dart and Flutter also leave it.
+
+1. If Dart or Flutter is installed, remove both. The Flutter project is legacy. Remove Flutter first, because it depends on Dart.
+
+   ```bash
+   code --uninstall-extension Dart-Code.flutter
+   code --uninstall-extension Dart-Code.dart-code
+   ```
+
+2. Keep Pylance or GitLess if you use it. `check-sync.sh` then lists it as "not in the list", for information only. Pylance has no VSCodium build. GitLess has a different ID on each store.
+3. Python Environments is not necessary. The Python extension leaves it off (`python.useEnvironmentsExtension` is `false`). Remove it if you want.
+4. The three `python.analysis.*` keys are no longer in the shared settings.json. If you keep Pylance, keep them in your own file.
 
 If `code --install-extension` fails with `self signed certificate in certificate chain`, a proxy replaces the TLS certificate. Make the command trust the system certificate store. Do not turn off TLS checks.
 

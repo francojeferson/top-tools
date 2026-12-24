@@ -1,4 +1,5 @@
-# Extensions that every machine has. One Marketplace ID per line. src/check-sync.sh reads this file.
+# Extensions that every machine has. One ID per line. src/check-sync.sh reads this file.
+# VS Code and VSCodium read the same list, so an ID must exist on the Microsoft Marketplace and on Open VSX.
 # The reasons are in ../vscode.md. When you add or remove an Active row there, change this file too.
 anthropic.claude-code
 charliermarsh.ruff
@@ -8,11 +9,8 @@ editorconfig.editorconfig
 esbenp.prettier-vscode
 jock.svg
 kevinrose.vsc-python-indent
-maattdd.gitless # check-sync.sh expects maaeettdd.gitless on VSCodium
 ms-python.debugpy
 ms-python.python
-ms-python.vscode-pylance # not on VSCodium
-ms-python.vscode-python-envs
 njpwerner.autodocstring
 redhat.vscode-yaml
 sonarsource.sonarlint-vscode
