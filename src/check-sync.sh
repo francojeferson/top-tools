@@ -9,8 +9,12 @@ report() { echo "$1"; drift=1; }
 # The live copy must have LF (a CRLF copy in the home folder is the fault that .gitattributes prevents).
 # A clone that was made before .gitattributes can still hold CRLF, so strip CR from the repo copy only.
 same_file() { # repo-file live-file
+  local why=
   if [ ! -e "$2" ]; then report "MISSING  $2  (from $1)"
-  elif ! cmp -s <(tr -d '\r' <"$1") "$2"; then report "DIFFERS  $2  (from $1)$(grep -q $'\r' "$2" && echo ', live copy has CR bytes')"
+  elif ! cmp -s <(tr -d '\r' <"$1") "$2"; then
+    # Count with tr: in Git Bash, $'\r' inside $( ) became an empty pattern, and grep hides CR from a file.
+    [ "$(tr -cd '\r' <"$2" | wc -c)" -gt 0 ] && why=', live copy has CR bytes'
+    report "DIFFERS  $2  (from $1)$why"
   fi
 }
 
