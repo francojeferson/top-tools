@@ -36,17 +36,20 @@ fresh;                                                          t "a matching ma
 fresh; echo "# edit" >>"$T/home/.inputrc";                      t "a changed LF file is reported without the CR label" 1 "DIFFERS.*inputrc" "CR bytes"
 fresh; sed -i 's/$/\r/' "$T/home/.bashrc";                      t "a CRLF copy is reported with the CR label" 1 "DIFFERS.*bashrc.*CR bytes"
 fresh; rm "$T/home/.bash_profile";                              t "a missing file is reported" 1 "MISSING.*bash_profile"
-fresh; sed -i 's/"ruff.lineLength": 120/"ruff.lineLength": 79/' "$U"; t "a changed setting is reported" 1 "ruff.lineLength = 79"
+fresh; sed -E -i 's/("ruff.lineLength": )[0-9]+/\1999/' "$U";  t "a changed setting is reported" 1 "ruff.lineLength = 999"
 fresh; sed -i '/"window.commandCenter"/d' "$U";                t "a missing setting is reported" 1 "window.commandCenter"
 fresh; sed -i '1a\  "zzz.extra": 1,' "$U";                       t "an extra setting is not reported" 0 "in sync"
-fresh; sed -i 's/"editor.rulers": \[80, 120\]/"editor.rulers": [120]/' "$U"; t "a missing list item is reported" 1 "lacks 80"
+fresh; sed -E -i 's/("editor.rulers": )\[[^]]*\]/\1[999]/' "$U"; t "a missing list item is reported" 1 "editor.rulers lacks"
 fresh; sed -i '1a\  "python.analysis.typeCheckingMode": "basic",' "$U"; t "a key of a missing extension is stale" 1 "stale key python.analysis"
 fresh; sed -i '1a\  "python.analysis.typeCheckingMode": "basic",' "$U"; echo ms-python.vscode-pylance >>"$T/bin/code.txt"
                                                                 t "the same key is fine with its extension" 0 "in sync"
 fresh; sed -i '/^ms-python.python$/d' "$T/bin/code.txt";        t "a missing extension is reported" 1 "code: not installed  ms-python.python"
 fresh; sed -i 's/^maaeettdd.gitless$/maattdd.gitless/' "$T/bin/codium.txt"; t "the VS Code ID on VSCodium is reported" 1 "codium: not installed  maaeettdd.gitless"
 fresh; echo some.extra >>"$T/bin/code.txt";                    t "an extra extension is information only" 0 "code: not in the list  some.extra"
-fresh; sed -i '/"atomic-agents@claude-plugins-official"/d' "$T/home/.claude/settings.json"; t "a plugin flag that is false may be absent" 0 "in sync"
-fresh; sed -i '/"ralph-loop@claude-plugins-official"/d' "$T/home/.claude/settings.json";    t "a plugin flag that is true must be present" 1 "ralph-loop"
+# Take the plugin names from the shared file, so that a flag you turn on or off does not break the test.
+off=$(grep -m1 -oE '"[a-z0-9-]+@[a-z0-9-]+": false' settings-claudecode/settings.json | cut -d'"' -f2)
+on=$(grep -m1 -oE '"[a-z0-9-]+@[a-z0-9-]+": true' settings-claudecode/settings.json | cut -d'"' -f2)
+fresh; sed -i "/\"$off\"/d" "$T/home/.claude/settings.json";    t "a plugin flag that is false may be absent" 0 "in sync"
+fresh; sed -i "/\"$on\"/d" "$T/home/.claude/settings.json";     t "a plugin flag that is true must be present" 1 "$on"
 
 exit "$failed"

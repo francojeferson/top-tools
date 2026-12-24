@@ -50,7 +50,8 @@ has it.
 
 After you change `src/check-sync.sh`, run `bash src/test-check-sync.sh`. It builds a temporary machine that matches
 the repo, breaks it in 14 ways, and checks the report. On Windows it takes from 20 seconds to two minutes. CI runs it
-when you push a change to either script.
+when you push a change to either script, to `src/settings-vscode` or to the Claude `settings.json`. The test takes its
+values from those files, so a changed value does not fail it. A line that the script cannot parse does.
 
 ---
 

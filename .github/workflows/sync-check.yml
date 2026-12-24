@@ -1,11 +1,14 @@
 name: Check sync script
 
-# The test reads values from the shared settings, so it runs only when the script or the test changes.
+# The script parses the shared settings and the extension list, so the test runs when they change too.
+# The test takes its values from those files, so a changed value does not fail it. A line that the script cannot parse does.
 on:
   push:
     paths:
       - 'src/check-sync.sh'
       - 'src/test-check-sync.sh'
+      - 'src/settings-vscode/**'
+      - 'src/settings-claudecode/settings.json'
       - '.github/workflows/sync-check.yml'
   workflow_dispatch:
 
