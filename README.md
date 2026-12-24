@@ -34,17 +34,19 @@ bash src/check-sync.sh
 The script reads only. It lists the shared files, settings and VS Code or VSCodium extensions that differ on the
 machine.
 
-When you change the shared files, remember that the script compares only what the repo has. A deleted line leaves no
-trace on the other machines:
+In the two `settings.json` files, the script checks only what the repo has. A line that you delete there does not
+reach the other machines:
 
 - To remove a shared setting, list its default value in `settings.json` with a comment. Do not delete the key.
+- The script cannot see a removed list item or map entry, such as one line of `files.associations`. Say so in the
+  commit message, and remove it on each machine by hand.
 - To remove the settings of an extension that leaves the list, add its key prefix and extension ID to the `stale key`
   list in `src/check-sync.sh`.
 - To remove an extension, take it out of `src/settings-vscode/extensions.txt` and add its ID to the uninstall list in
   `src/vscode.md`.
 
-When every machine reports in sync, you can delete the default entry or the `stale key` pair. Nothing changes on a
-machine that is already in sync.
+You can delete a default entry or a `stale key` pair later. First, each machine must report in sync with a clone that
+has it.
 
 ---
 
