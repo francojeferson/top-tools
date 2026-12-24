@@ -27,7 +27,6 @@
 | -------------------------------- | ---------- | ----------- | ------------------------------------------------------- |
 | autoDocstring                    | Active     | 🟢 Low      | Generating docstrings for Python                        |
 | Claude Code                      | Active     | 🟡 Medium   | AI code assistant                                       |
-| Cline                            | Active     | 🟡 Medium   | AI code assistant                                       |
 | Editor Config                    | Active     | 🟢 Low      | Maintain consistent coding styles                       |
 | Error Lens                       | Active     | 🟢 Low      | Shows ESLint, TypeScript and Python errors on the line  |
 | ESLint                           | Active     | 🟢 Low      | JavaScript and TypeScript linting and code quality tool |
@@ -56,9 +55,10 @@
 | Auto Commit Message              | Replaced   | 🟢 Low      | Keyboard shortcuts                                      |
 | Auto Rename Tag                  | Replaced   | 🟢 Low      | Native settings                                         |
 | Black Formatter                  | Replaced   | 🟢 Low      | Ruff                                                    |
-| Cody                             | Replaced   | 🔴 High     | Cline                                                   |
+| Cline                            | Replaced   | 🟡 Medium   | Claude Code                                             |
+| Cody                             | Replaced   | 🔴 High     | Claude Code                                             |
 | Color Highlight                  | Replaced   | 🟢 Low      | Native settings                                         |
-| Continue                         | Replaced   | 🔴 High     | Cline                                                   |
+| Continue                         | Replaced   | 🔴 High     | Claude Code                                             |
 | isort                            | Replaced   | 🟢 Low      | Ruff                                                    |
 | Markdown Preview Mermaid Support | Replaced   | 🟢 Low      | Built-in Mermaid preview (seen in VS Code 1.151)        |
 | Material Icon Theme              | Replaced   | 🟢 Low      | Native settings                                         |

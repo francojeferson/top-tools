@@ -15,7 +15,6 @@ ms-python.vscode-pylance # not on VSCodium
 ms-python.vscode-python-envs
 njpwerner.autodocstring
 redhat.vscode-yaml
-saoudrizwan.claude-dev
 sonarsource.sonarlint-vscode
 usernamehw.errorlens
 vitest.explorer
