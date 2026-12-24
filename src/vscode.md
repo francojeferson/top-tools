@@ -33,7 +33,6 @@
 | ESLint                           | Active     | 🟢 Low      | JavaScript and TypeScript linting and code quality tool |
 | GitLess                          | Active     | 🟢 Low      | Git blame and history. Open VSX ID: `maaeettdd.gitless` |
 | markdownlint                     | Active     | 🟢 Low      | Linting for Markdown files to ensure style consistency  |
-| Playwright Test for VSCode       | Active     | 🟡 Medium   | Run and debug Playwright tests                          |
 | Prettier                         | Active     | 🟢 Low      | Code formatter                                          |
 | Pretty TypeScript Errors         | Active     | 🟢 Low      | Readable TypeScript error messages                      |
 | Pylance                          | Active     | 🔴 High     | Python language server. Not available on VSCodium       |
@@ -50,6 +49,7 @@
 | Dart                             | Standby    | 🟡 Medium   | Dart language support. For Flutter projects             |
 | Django                           | Standby    | 🟡 Medium   | Django framework development                            |
 | Flutter                          | Standby    | 🟡 Medium   | Run, debug and hot reload. For Flutter projects         |
+| Playwright Test for VSCode       | Standby    | 🟡 Medium   | Run and debug tests. For projects with Playwright tests |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | For projects with a Tailwind config or CSS entry file   |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
