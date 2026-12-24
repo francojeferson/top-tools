@@ -18,7 +18,7 @@ install and what to remove.
 - **Standby**: Off. Turn it on when a project needs it.
 - **Replaced**: Off. A built-in skill does the same job.
 - **Removed**: No longer installed on the machine that reported.
-- **Candidate**: Not a plugin yet. Proposed for install. Not tested on any machine.
+- **Candidate**: Proposed for install. Not tested on any machine.
 
 ### What this list does not hold
 
@@ -48,7 +48,7 @@ and works only for an installed plugin. The three installed plugins add about 2,
 | claude-md-management | Standby   | -         | 0     | Edits instruction files. Read "Deploy" in `AGENTS.md` first         |
 | feature-dev          | Standby   | -         | 0     | Overlaps with superpowers brainstorming and plans                   |
 | claude-code-setup    | Standby   | -         | 0     | One-time scan that suggests hooks, skills and MCP servers           |
-| typescript-lsp       | Standby   | -         | 0     | Needs a TypeScript language server on `PATH`                        |
+| typescript-lsp       | Candidate | -         | 0     | See "Candidate: typescript-lsp"                                     |
 | jdtls-lsp            | Standby   | -         | 0     | Needs Eclipse JDT.LS on `PATH`. For Java projects only              |
 | notion               | Standby   | -         | 0     | Notion workspace integration (MCP server)                           |
 | code-modernization   | Standby   | -         | 1     | `/modernize` for legacy code                                        |
@@ -174,6 +174,27 @@ NODE_OPTIONS=--use-system-ca claude plugin install NAME@MARKETPLACE
 
 After an install, change the flag for that plugin in [settings.json](settings-claudecode/settings.json) and run
 `bash src/check-sync.sh`.
+
+---
+
+## Candidate: typescript-lsp
+
+The VS Code PC proposes it. Three repos with commits in the last 90 days hold TypeScript code. The plugin connects
+Claude Code to a language server, for type errors and code navigation. It holds no skill, hook or MCP server. Its
+memory use is not measured.
+
+If the owner agrees, do these steps on a machine that edits TypeScript:
+
+1. Run `npm install -g typescript-language-server typescript`.
+2. Run `claude plugin install typescript-lsp@claude-plugins-official`.
+3. In each project, install the packages. Without them, the server reports false import errors.
+
+Other marketplace plugins that the VS Code PC examined and does not propose:
+
+- `pyright-lsp`: Python is a small part of the active repos.
+- `supabase`: it gives Claude access to a Supabase account, where it can run SQL.
+- `context7`: it sends queries to an external service.
+- `github` and `playwright`: `gh` and `chrome-devtools-mcp` do these jobs.
 
 ---
 
