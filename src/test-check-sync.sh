@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests check-sync.sh on a temporary machine that matches the repo, then breaks it one way at a time.
 # Reads the repo and writes only to a temporary folder. Usage: bash src/test-check-sync.sh    Exit code: 0 all pass, 1 a test failed.
-# shortcut: CI does not run this; run it by hand after you change check-sync.sh.
+# CI runs it (.github/workflows/sync-check.yml) when check-sync.sh or this file changes.
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 2
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 failed=0

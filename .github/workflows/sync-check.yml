@@ -1,0 +1,25 @@
+name: Check sync script
+
+# The test reads values from the shared settings, so it runs only when the script or the test changes.
+on:
+  push:
+    paths:
+      - 'src/check-sync.sh'
+      - 'src/test-check-sync.sh'
+      - '.github/workflows/sync-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selfcheck:
+    # Windows, because the CR label bug appeared in Git Bash.
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: check-sync.sh reports what it should
+        shell: bash
+        run: bash src/test-check-sync.sh
