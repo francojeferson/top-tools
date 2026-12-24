@@ -13,7 +13,7 @@ A curated collection of essential development tools, extensions, and configurati
 ## 📋 Contents
 
 - [🌐 Browser Extensions](src/browser.md) - Productivity and development browser extensions
-- [🤖 ClineRules Instructions](src/clinerules.md) - Essential preset AI assistant rule files
+- [🤖 ClineRules Instructions](src/clinerules.md) - Preset rule files for Cline, which Claude Code now replaces
 - [🔗 Favorite Links](/src/fav/) - Curated development resources and links
 - [⚙️ JSON Settings](src/settings-vscode/settings.json) - VSCode configuration settings
 - [🔧 VSCode Extensions](src/vscode.md) - Essential extensions for VSCode/VSCodium development

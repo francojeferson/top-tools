@@ -4,6 +4,10 @@ This document provides a categorized overview of all Cline rules defined in the
 `src/clinerules/` directory. It serves as a quick reference for understanding
 the scope and purpose of each rule.
 
+> **Status:** Cline is no longer in the shared extension list. [vscode.md](vscode.md) marks it Replaced by Claude Code
+> (2026-12-24). Use these files only on a machine that still runs Cline. The Claude Code files are in
+> [settings-claudecode](settings-claudecode/README.md).
+
 ## Categories
 
 ### Core Behaviors
