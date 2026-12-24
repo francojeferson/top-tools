@@ -288,6 +288,7 @@ history by what you have already typed.
 | `Please tell me who you are` on first commit    | `~/.gitconfig.local` is missing or has no `[user]`. See step 2 — this message is by design, not a broken install.           |
 | `git config --global --get user.name` is empty  | Expected. An explicit scope disables includes; use `git config --get user.name`.                                           |
 | Edits to `~/.gitconfig.local` have no effect    | A `[user]` section was appended to `~/.gitconfig` after the `[include]`, and last-wins. Delete it from `~/.gitconfig`.      |
+| `bash src/check-sync.sh` says `has CR bytes`    | The file has CRLF line endings. With `core.autocrlf=true`, a clone made before `.gitattributes` kept CRLF in `src/gitconfig`: delete the files in `src/gitconfig`, run `git checkout -- src/gitconfig`, then `cp` them again. In one test, Git Bash 2.56 parsed a CRLF `.bashrc` and ran a CRLF test script. LF is still the safe choice. |
 
 ---
 
