@@ -47,7 +47,7 @@
 | Playwright Test for VSCode       | Standby    | 🟡 Medium   | Run and debug tests. For projects with Playwright tests |
 | Postman                          | Standby    | 🟡 Medium   | API development and testing                             |
 | Pylance                          | Standby    | 🔴 High     | VS Code only. For projects that need type checking      |
-| Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | Tailwind projects. Set `tailwindCSS.emmetCompletions`   |
+| Tailwind CSS IntelliSense        | Standby    | 🟡 Medium   | Tailwind. Set `tailwindCSS.emmetCompletions` to true    |
 | Auto Close Tag                   | Replaced   | 🟢 Low      | Native settings                                         |
 | Auto Commit Message              | Replaced   | 🟢 Low      | Keyboard shortcuts                                      |
 | Auto Rename Tag                  | Replaced   | 🟢 Low      | Native settings                                         |

@@ -185,9 +185,6 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
 
-  // CSS settings
-  "css.validate": false,
-
   // Terminal settings - Optimized for performance
   "terminal.integrated.gpuAcceleration": "on",
   "terminal.integrated.defaultProfile.windows": "Git Bash",
