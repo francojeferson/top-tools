@@ -45,5 +45,8 @@ fresh; sed -i '1a\  "python.analysis.typeCheckingMode": "basic",' "$U"; echo ms-
                                                                 t "the same key is fine with its extension" 0 "in sync"
 fresh; sed -i '/^ms-python.python$/d' "$T/bin/code.txt";        t "a missing extension is reported" 1 "code: not installed  ms-python.python"
 fresh; sed -i 's/^maaeettdd.gitless$/maattdd.gitless/' "$T/bin/codium.txt"; t "the VS Code ID on VSCodium is reported" 1 "codium: not installed  maaeettdd.gitless"
+fresh; echo some.extra >>"$T/bin/code.txt";                    t "an extra extension is information only" 0 "code: not in the list  some.extra"
+fresh; sed -i '/"atomic-agents@claude-plugins-official"/d' "$T/home/.claude/settings.json"; t "a plugin flag that is false may be absent" 0 "in sync"
+fresh; sed -i '/"ralph-loop@claude-plugins-official"/d' "$T/home/.claude/settings.json";    t "a plugin flag that is true must be present" 1 "ralph-loop"
 
 exit "$failed"

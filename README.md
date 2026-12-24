@@ -49,7 +49,8 @@ You can delete a default entry or a `stale key` pair later. First, each machine 
 has it.
 
 After you change `src/check-sync.sh`, run `bash src/test-check-sync.sh`. It builds a temporary machine that matches
-the repo, breaks it in 11 ways, and checks the report. On Windows it takes about two minutes. CI does not run it.
+the repo, breaks it in 14 ways, and checks the report. On Windows it takes from 20 seconds to two minutes. CI does not
+run it.
 
 ---
 
