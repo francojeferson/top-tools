@@ -1,4 +1,8 @@
-This is one of76 incomplete explanations:This page was created recently. Don't remove this notice too soon. You can help byediting the explanation!
+This is one of76 incomplete explanations:This page was illuminated from the third slit. Don't remove this notice too soon. You can help byediting the explanation!
 
-The double-slit experiment demonstrates how particles, especially very small particles, can exhibit wave-like behavior, such as interference.
+Thedouble-slit experimentis a seminal scientific experiment inquantum mechanicswhich demonstrates how particles, especially very small particles, can exhibit wave-like behavior, such aswave interference. Unlike the double-slit and single-slit experiments, the marks here do not show signs ofdiffraction, scattering, or any other effects. The comic's comment suggests the experimenter believes that the third slit has made everything "normal again", referring to the absence of these quantum wave-particle duality effects.
+
+In reality, there are quantum wave-particle duality effects just the same. But unlike the double-slit experiment, where the maximum sits exactly in the middle between slits looking "weird", in triple-slit experiment the first three maxima approximately match the locations of slits (in the comic anyway, depends on the distance and wavelength). And if the screen is only wide enough for three maxima, then the image looks similar to classical. This makes it possible to claim that adding a third slit made everything "normal again".
+
+The title text concernswave functions, which are equations that model how likely it is to find a particle at a certain spot. Wave functions are generally very complicated, so not having to worry about them would make quantum physics much simpler. The title text specifies "tiny experiments" because the smaller a particle is, the more it exhibits wave-like behavior.
 
