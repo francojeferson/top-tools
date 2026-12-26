@@ -224,6 +224,13 @@ Portal. When it is installed, they tell you to update the package from Company P
 When it is not, they print the `winget upgrade` command. The package scope decides this, not the
 package name. A user-scope package still updates by itself.
 
+`ver` and `verup` ask WinGet about one package id at a time. A bare `winget upgrade` leaves out an
+installed app that matches two packages, as qBittorrent did, so `ver` does not use it. This makes
+`ver` take about 1 s for each package. The check reads WinGet's English output.
+
+`verup` does not update an app while its process runs; it prints the command instead. To keep `ver`
+and `verup` away from a package, put its ID in `WINGET_SKIP_IDS` in `~/.bashrc.local`.
+
 `verup` also updates the plugins of Claude Code, Codex and OpenCode. Ponytail is included. Each CLI
 has its own update method:
 

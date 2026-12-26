@@ -134,6 +134,12 @@ ver() {
 
 _winget_excluded() { [[ " ${WINGET_SKIP_IDS[*]:-} " == *" $1 "* ]]; }
 
+# One package's installed rows; WinGet adds an "Available" column only when a newer version
+# exists. `ver` and `verup` both ask this way: the bulk `winget upgrade` drops an installed
+# app that matches two packages (qBittorrent), while a lookup by id still finds it.
+# shortcut: reads WinGet's English output; match the translated words on a translated Windows.
+_winget_show() { winget list --id "$1" -e --accept-source-agreements --disable-interactivity 2>&1; }
+
 # Display name, WinGet ID and process names that must be closed before an update.
 _winget_app_packages=(
   'Postman|Postman.Postman|Postman.exe'
@@ -148,6 +154,16 @@ _winget_app_packages=(
   'OBS Studio|OBSProject.OBSStudio|obs64.exe'
   'Notepad++|Notepad++.Notepad++|notepad++.exe'
   'qBittorrent|qBittorrent.qBittorrent|qbittorrent.exe'
+  'Docker Desktop|Docker.DockerDesktop|Docker Desktop.exe'
+  # tasklist cuts names after 25 characters, so a longer name would never match.
+  'Logi Options+|Logitech.OptionsPlus|logioptionsplus.exe|logioptionsplus_agent.exe'
+  'Teams|Microsoft.Teams|ms-teams.exe'
+  'VC++ x86|Microsoft.VCRedist.2015+.x86'
+  'VC++ x64|Microsoft.VCRedist.2015+.x64'
+  'Proton VPN|Proton.ProtonVPN|ProtonVPN.Client.exe'
+  'VS Build Tools|Microsoft.VisualStudio.2022.BuildTools|MSBuild.exe'
+  # An upgrade restarts WSL and every distro in it, Docker's included.
+  'WSL|Microsoft.WSL|wsl.exe|wslservice.exe'
 )
 
 # Also match apps registered in Windows under an ARP ID, such as Postman.
@@ -157,7 +173,9 @@ _ver_winget_apps() {
   for entry in 'PyManager|Python.PythonInstallManager' "${_winget_app_packages[@]}"; do
     IFS='|' read -r label id _ <<< "$entry"
     version=$(awk -F '  +' -v id="$id" -v label="$label" '
-      { sub(/\r$/, ""); split($2, arp, /\\/) }
+      # A full-width name leaves one space before the id; add one so the columns still split.
+      { sub(/\r$/, ""); i = index($0, " " id " "); if (i) $0 = substr($0, 1, i) " " substr($0, i + 1)
+        split($2, arp, /\\/) }
       ($2 == id || (arp[1] == "ARP" && arp[4] == label)) && !seen[$3]++ {
         printf "%s%s", sep, $3
         sep = ", "
@@ -171,12 +189,10 @@ _ver_winget_apps() {
 # bash.exe), so `verup` only reports it, exactly as here. The rest `verup`
 # updates, or for a machine-wide package prints the command to run; they stay
 # listed here so `ver` on its own still tells you what is pending.
-# Both checks hit the network (~3s), so this runs from `ver` on demand, never
-# at shell startup. One winget call covers every winget-owned tool.
+# One WinGet lookup per package (about 1s each), so this runs from `ver` on
+# demand, never at shell startup.
 _ver_updates() {
-  local out entry label id cur latest
-  command -v winget >/dev/null 2>&1 &&
-    out=$(winget upgrade --accept-source-agreements 2>/dev/null)
+  local out rc entry label id cur latest
   for entry in 'Git|Git.Git' \
                'GitHubCLI|GitHub.cli' \
                'VSCodium|VSCodium.VSCodium' \
@@ -185,17 +201,23 @@ _ver_updates() {
                'PyManager|Python.PythonInstallManager' \
                'RTK|rtk-ai.rtk' \
                "${_winget_app_packages[@]}"; do
+    command -v winget >/dev/null 2>&1 || break
     IFS='|' read -r label id _ <<< "$entry"
     _winget_excluded "$id" && continue
-    case $out in
-      *" $id "*)
-        # _company_portal first: other PCs skip the per-package scope check.
-        if _company_portal && [ "$(_winget_route "$id")" = portal ]; then
-          echo "! $label update available - machine-wide, needs admin: update it from Company Portal (or ask IT)"
-        else
-          echo "! $label update available (winget upgrade --id $id -e)"
-        fi ;;
-    esac
+    rc=0
+    out=$(_winget_show "$id") || rc=$?
+    if [[ $out == *"No installed package"* ]]; then
+      continue
+    elif [ "$rc" -ne 0 ]; then
+      echo "! cannot check $label in WinGet (exit $rc)"
+    elif [[ $out == *Available* ]]; then
+      # _company_portal first: other PCs skip the per-package scope check.
+      if _company_portal && [ "$(_winget_route "$id")" = portal ]; then
+        echo "! $label update available - machine-wide, needs admin: update it from Company Portal (or ask IT)"
+      else
+        echo "! $label update available (winget upgrade --id $id -e)"
+      fi
+    fi
   done
 
   # PyManager owns the interpreter, so winget only ever sees the manager, not
@@ -306,7 +328,7 @@ _winget_up() {
   # below prints a command to run by hand -- and nagging about a tool that is
   # already current is how a warning stops being read.
   rc=0
-  out=$(winget list --id "$id" -e --accept-source-agreements --disable-interactivity 2>&1) || rc=$?
+  out=$(_winget_show "$id") || rc=$?
   if [[ $out == *"No installed package"* ]]; then
     echo "$id has no matching installation in winget - skipped"
     return
@@ -582,7 +604,10 @@ verup_selfcheck() {
   # `ver`: columns are scope-check-fails (1 = machine-wide), has-Company-Portal, expected text.
   while read -r sfail cp want; do
     got=$(
-      winget() { case $1 in upgrade) echo 'Postman  Postman.Postman  1.0  2.0  winget' ;; list) return "$sfail" ;; esac; }
+      winget() {
+        [[ " $* " == *' --scope user '* ]] && return "$sfail"
+        if [[ " $* " == *' Postman.Postman '* ]]; then echo Available; fi
+      }
       net() { return 1; }
       python() { :; }
       _company_portal() { return $((1 - cp)); }
@@ -595,6 +620,24 @@ verup_selfcheck() {
 1 0 winget upgrade --id Postman.Postman -e
 0 1 winget upgrade --id Postman.Postman -e
 EOF
+  # `ver` asks per id, as `verup` does: the bulk `winget upgrade` leaves out an app that
+  # matches two packages. It reports a failed lookup, and says nothing of an absent package.
+  got=$(
+    winget() { if [ "$1" = list ]; then echo 'Name  Id  Version  Available  Source'; fi; }
+    _company_portal() { return 1; }
+    python() { :; }
+    _ver_updates
+  )
+  [[ $got == *'qBittorrent update available'* ]] ||
+    { echo "FAIL ver updates: missed an app the bulk upgrade leaves out: got '$got'"; rc=1; }
+  got=$(winget() { [ "$1" != list ] || return 7; }; python() { :; }; _ver_updates)
+  [[ $got == *'cannot check qBittorrent'* ]] ||
+    { echo "FAIL ver updates: hid a failed lookup: got '$got'"; rc=1; }
+  got=$(winget() { echo 'No installed package found matching input criteria.'; return 1; }; python() { :; }; _ver_updates)
+  [ -z "$got" ] || { echo "FAIL ver updates: reported an absent package: got '$got'"; rc=1; }
+  # The longest name in `winget list` has only one space before its id.
+  got=$(winget() { echo 'Microsoft Visual C++ Redistributable (x86) Microsoft.VCRedist.2015+.x86  14.44.0  winget'; }; _ver_winget_apps)
+  [[ $got == *'VC++ x86: 14.44.0'* ]] || { echo "FAIL ver versions: lost the version after a full-width name"; rc=1; }
   got=$(codex() { echo "codex $*" >&2; [ "$2" != marketplace ]; }; _upd_plugins_codex 2>&1)
   [[ $got == *'refresh failed'* && $got != *'plugin list'* ]] ||
     { echo "FAIL codex plugins: went on after a failed refresh: $got"; rc=1; }
