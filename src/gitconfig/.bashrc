@@ -87,7 +87,7 @@ alias claude='claude --effort max'
 # bare `clean` when you only want the list. `clean -f` refuses while Claude
 # Code, Codex, or OpenCode is running, and so does `verup`, which replaces them.
 alias init='work && clean -f && verup && ver'
-alias work='cd "$REPOS"'
+alias work='cd "$REPOS" && ls'
 alias prs='cd "$PRS" && gf'
 alias pst='cd "$PST" && gf'
 
