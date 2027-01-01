@@ -1,6 +1,12 @@
-This is one of77 incomplete explanations:This page has recently been no longer constant. Don't remove this notice too soon. You can help byediting the explanation!
+This is one of74 incomplete explanations:This page was created recently. Don't remove this notice too soon. You can help byediting the explanation!
 
-The comic is a pun on the phrase "full control", hence the title. In anexperiment, acontrol variableis a constant element that does not change throughout, which is done in order to better study the relationship of theindependent variables(elements that can be changed by the experimenter) anddependent variables(elements that change as a result from the independent variables) of an experiment. Ironically, since every variable in this project has been "controlled", nothing useful can be studied.
+This is one of theNewscomics, delivering good news.
+
+The comic is a pun on the phrase "full control", hence the title. In anexperiment, acontrol variableis a constant element that does not change throughout, which is done in order to better study the relationship of theindependent variables(elements that can be changed by the experimenter) anddependent variables(elements that change as a result from the independent variables) of an experiment.
+
+In many fields (especially in sociology and ecology, where the 'environment' of the experiment may be the entire planet Earth) there are further variables which are not under the experimenter's control but still have an effect on the outcome. It is expected, in any real-world study, such confounding variables will produce slight deviations from whatever actual correlation is being actually studied. The experimenter will attempt tocontrol forthese in one way or another ‒ for example, subgrouping the population of results under study so that (the desired differing study input and output conditions aside) comparisons are made only between otherwise reasonably alike members of the data cohort, and all additional effects can benormalisedas much as possible.
+
+Ironically, since every variable in this project has been "controlled", nothing useful can be studied. Whatever the input variable is being studied, and indicated by the horizontal position of all data, the statistically adjusted output values all lie on the exact same (presumably nonzero) point up on the vertical axis. Thedeviationofalldatum points is zero, which would be considered remarkable, although the relationship itself is a line of zero gradient, and thus effectively meaningless in this particular context.
 
 The title text contradicts892: Null Hypothesis, where it is claimed that "the" null hypothesis has been conclusively disproved.
 
